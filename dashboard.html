@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Dashboard — Divya Industries</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700&family=DM+Sans:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08080e;--dark:#0f0f1a;--panel:#131320;--surf:#1a1a2a;--gold:#d4a843;--gold2:#f0c060;--gold3:#a07830;--white:#f0ebe0;--muted:#6a6a7a;--border:rgba(212,168,67,.14);--danger:#ef4444;--ok:#22c55e;--sw:238px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;display:flex}
+/* SIDEBAR */
+.sb{width:var(--sw);background:var(--dark);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:200}
+.sb-logo{padding:20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-lm{width:36px;height:36px;border:1.5px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.sb-brand{font-family:'Bebas Neue',sans-serif;font-size:.92rem;letter-spacing:.08em}
+.sb-tag{font-size:.56rem;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;display:block}
+.sb-nav{padding:12px 8px;flex:1;overflow-y:auto}
+.sb-sec{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:10px 8px 5px;font-weight:600}
+.sbi{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;color:rgba(240,235,224,.52);font-size:.83rem;font-weight:500;cursor:pointer;margin-bottom:2px;transition:all .2s;border:none;background:transparent;width:100%;text-align:left}
+.sbi:hover{background:rgba(212,168,67,.06);color:var(--white)}
+.sbi.on{background:rgba(212,168,67,.1);color:var(--gold);font-weight:600}
+.sb-bdg{margin-left:auto;background:var(--gold);color:var(--bg);font-size:.65rem;font-weight:700;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center}
+.sb-user{padding:14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-av{width:34px;height:34px;background:linear-gradient(135deg,var(--gold),var(--gold3));border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--bg);font-weight:900;flex-shrink:0}
+.sb-uname{font-size:.8rem;font-weight:600}.sb-urole{font-size:.6rem;color:var(--muted)}
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:58px;background:rgba(8,8,14,.9);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100}
+.tb-title{font-family:'Bebas Neue',sans-serif;font-size:1.08rem;letter-spacing:.08em}
+.nb{position:relative;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--white);font-size:1rem;transition:all .2s}
+.nb:hover{border-color:var(--gold)}
+.nb-cnt{position:absolute;top:3px;right:3px;background:var(--danger);color:#fff;font-size:.58rem;font-weight:700;width:14px;height:14px;border-radius:50%;display:none;align-items:center;justify-content:center}
+.content{padding:26px 22px;flex:1}
+.pane{display:none}
+.pane.on{display:block;animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+/* WELCOME */
+.welcome{background:linear-gradient(135deg,var(--panel) 0%,#1a1a2e 100%);border:1px solid var(--border);border-radius:10px;padding:26px 30px;margin-bottom:24px;position:relative;overflow:hidden}
+.welcome::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold3),var(--gold2))}
+.welcome h2{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;margin-bottom:5px}
+.welcome p{font-size:.83rem;color:var(--muted)}
+/* STAT CARDS */
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.dc{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:18px;position:relative;overflow:hidden;transition:border-color .3s}
+.dc:hover{border-color:rgba(212,168,67,.3)}
+.dc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold3),var(--gold2));transform:scaleX(0);transition:transform .3s}
+.dc:hover::before{transform:scaleX(1)}
+.dc-icon{font-size:1.4rem;margin-bottom:10px}
+.dc-num{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--gold);line-height:1;margin-bottom:3px}
+.dc-lbl{font-size:.66rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+/* PART SELECTOR */
+.part-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px}
+.pc{background:var(--panel);border:1.5px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:all .32s}
+.pc:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 16px 44px rgba(0,0,0,.5)}
+.pc-vis{height:200px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.front-bg{background:linear-gradient(135deg,#0d1520,#1a2a3a)}
+.rear-bg{background:linear-gradient(135deg,#1a0d0d,#3a1515)}
+.pc-vis::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(212,168,67,.15),transparent 70%)}
+.pc-vis svg{position:relative;z-index:1;filter:drop-shadow(0 0 18px rgba(212,168,67,.35));animation:fl 3.5s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.pc-body{padding:20px}
+.pc-tag{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:600;display:block;margin-bottom:6px}
+.pc-body h3{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;margin-bottom:7px}
+.pc-body p{font-size:.79rem;color:var(--muted);line-height:1.7;margin-bottom:12px}
+.pc-from{font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--gold)}
+/* TABLES */
+.tbl-wrap{background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:11px 13px;border-bottom:1px solid var(--border)}
+.tbl td{padding:12px 13px;border-bottom:1px solid rgba(212,168,67,.05);font-size:.82rem;vertical-align:middle}
+.tbl tr:hover td{background:rgba(212,168,67,.03)}
+.chip{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.61rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.c-pending{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.25)}
+.c-confirmed{background:rgba(59,130,246,.15);color:#93c5fd;border:1px solid rgba(59,130,246,.25)}
+.c-processing{background:rgba(168,85,247,.15);color:#c4b5fd;border:1px solid rgba(168,85,247,.25)}
+.c-ready_payment{background:rgba(212,168,67,.15);color:var(--gold);border:1px solid rgba(212,168,67,.25)}
+.c-paid{background:rgba(34,197,94,.12);color:#86efac;border:1px solid rgba(34,197,94,.2)}
+.c-delivered{background:rgba(34,197,94,.2);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.bsm{padding:5px 12px;border-radius:6px;font-size:.7rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .2s}
+.bsm:hover{border-color:var(--gold);color:var(--gold)}
+.bsm.p{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.bsm.p:hover{background:var(--gold2)}
+.bsm.g{border-color:rgba(212,168,67,.3);color:var(--gold)}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex;animation:fi .28s ease}
+.modal{background:var(--dark);border:1px solid var(--border);border-radius:12px;max-width:540px;width:100%;position:relative;overflow:hidden;max-height:90vh;overflow-y:auto}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold3),var(--gold2))}
+.mhead{padding:24px 24px 0;display:flex;justify-content:space-between;align-items:center}
+.mhead h3{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700}
+.mc{width:30px;height:30px;border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;color:var(--muted);font-size:1rem;transition:all .2s}
+.mc:hover{border-color:var(--danger);color:var(--danger)}
+.mbody{padding:18px 24px 24px}
+/* STEP IND */
+.steps{display:flex;align-items:center;gap:6px;margin-bottom:20px}
+.step-i{display:flex;align-items:center;gap:6px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sn{width:24px;height:24px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600}
+.step-i.on .sn{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.step-i.on{color:var(--gold)}
+.step-i.done .sn{background:var(--ok);border-color:var(--ok);color:#fff}
+.sl{flex:1;height:1px;background:var(--border)}
+/* TYPE OPTS */
+.type-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.topt{padding:16px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;transition:all .25s;background:var(--panel);text-align:center}
+.topt:hover{border-color:var(--gold);background:rgba(212,168,67,.05)}
+.topt.sel{border-color:var(--gold);background:rgba(212,168,67,.1)}
+.topt-icon{font-size:1.9rem;margin-bottom:7px;display:block}
+.topt-name{font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:.07em;margin-bottom:3px}
+.topt-desc{font-size:.7rem;color:var(--muted);line-height:1.4}
+.topt-price{font-size:.75rem;color:var(--gold);font-weight:600;margin-top:5px}
+/* COMP LIST */
+.copt{padding:11px 14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all .2s;margin-bottom:7px}
+.copt:hover{border-color:rgba(212,168,67,.4);background:rgba(212,168,67,.04)}
+.copt.sel{border-color:var(--gold);background:rgba(212,168,67,.08)}
+.copt-name{font-size:.84rem;font-weight:500}
+.copt-price{font-family:'Bebas Neue',sans-serif;color:var(--gold);font-size:.88rem}
+/* QTY */
+.qty-ctrl{display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;overflow:hidden;width:fit-content}
+.qty-ctrl button{width:38px;height:38px;background:var(--surf);border:none;color:var(--white);font-size:1.15rem;cursor:pointer;transition:background .2s;font-weight:700}
+.qty-ctrl button:hover{background:var(--gold);color:var(--bg)}
+.qty-ctrl input{width:66px;height:38px;background:var(--panel);border:none;border-left:1px solid var(--border);border-right:1px solid var(--border);color:var(--white);text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.08rem;outline:none}
+/* FORM */
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:.67rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.fi{width:100%;background:rgba(255,255,255,.04);border:1.5px solid var(--border);border-radius:6px;padding:10px 12px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.87rem;outline:none;transition:border-color .2s}
+.fi:focus{border-color:rgba(212,168,67,.4)}
+textarea.fi{resize:none}
+
+/* ── PRIORITY OPTIONS ── */
+.pri-opts{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.pri-opt{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;
+  border:1.5px solid var(--border);
+  border-radius:8px;cursor:pointer;
+  transition:all .22s;
+  position:relative;
+  user-select:none;
+}
+.pri-opt:hover{border-color:rgba(212,168,67,.35);background:rgba(212,168,67,.04)}
+.pri-opt.selected{border-color:var(--gold);background:rgba(212,168,67,.09)}
+.pri-opt input[type=radio]{
+  accent-color:var(--gold);
+  width:16px;height:16px;
+  flex-shrink:0;cursor:pointer;
+}
+.pri-opt-body{flex:1}
+.pri-opt-title{font-size:.85rem;font-weight:600;color:var(--white);margin-bottom:2px}
+.pri-opt-sub{font-size:.72rem;color:var(--muted)}
+.pri-opt-badge{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:.8rem;letter-spacing:.05em;
+  padding:3px 10px;border-radius:20px;
+  border:1px solid var(--border);
+  color:var(--muted);
+  white-space:nowrap;
+  transition:all .22s;
+}
+.pri-opt.selected .pri-opt-badge{border-color:var(--gold);color:var(--gold)}
+
+/* PRICE SUMMARY */
+.psum{background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:16px;margin:14px 0;transition:all .25s}
+.pr{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;padding:5px 0;color:var(--muted);border-bottom:1px solid rgba(212,168,67,.04)}
+.pr:last-of-type{border-bottom:none}
+.pr span:last-child{color:var(--white);font-family:'Bebas Neue',sans-serif;font-size:.9rem}
+.pr.tot{font-size:1rem;font-weight:700;padding-top:10px;border-top:1px solid rgba(212,168,67,.18)!important;margin-top:6px;color:var(--white)}
+.pr.tot span:last-child{font-size:1.25rem;color:var(--gold);text-shadow:0 0 18px rgba(212,168,67,.3)}
+.pr.pri-row span:last-child{color:var(--gold2)}
+.pr.disc-row span:last-child{color:#86efac}
+.psum-del{font-size:.72rem;color:var(--muted);margin-top:10px;padding-top:8px;border-top:1px solid rgba(212,168,67,.08)}
+
+/* TRACKING */
+.tline{display:flex;flex-direction:column;gap:0}
+.titem{display:flex;gap:12px;position:relative;padding-bottom:18px}
+.titem:last-child{padding-bottom:0}
+.tdot{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;background:var(--bg);z-index:1}
+.tdot.done{background:rgba(34,197,94,.12);border-color:var(--ok);color:var(--ok)}
+.tvline{position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--ok)}
+.tinfo h4{font-size:.84rem;font-weight:600;margin-bottom:2px}
+.tinfo p{font-size:.74rem;color:var(--muted);margin-bottom:2px}
+.ttime{font-size:.67rem;color:rgba(106,106,122,.5)}
+/* QR */
+.qr-wrap{text-align:center;padding:20px 0}
+.qr-box{width:200px;height:200px;margin:0 auto 14px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:10px}
+.qr-amount{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;color:var(--gold);margin-bottom:4px}
+.qr-note{font-size:.76rem;color:var(--muted);margin-bottom:16px}
+/* STARS */
+.stars-input{display:flex;gap:8px;margin-bottom:14px}
+.star{font-size:1.8rem;cursor:pointer;opacity:.35;background:none;border:none;color:var(--gold);transition:all .15s}
+.star.on,.star:hover{opacity:1;transform:scale(1.12)}
+/* NOTIFS */
+.ni{padding:13px 15px;background:var(--panel);border:1px solid var(--border);border-radius:8px;display:flex;gap:11px;align-items:flex-start;margin-bottom:9px;transition:border-color .2s}
+.ni:hover{border-color:rgba(212,168,67,.25)}
+.ni.unread{border-color:rgba(212,168,67,.2);background:rgba(212,168,67,.03)}
+.ni-msg{font-size:.83rem;margin-bottom:3px}
+.ni-time{font-size:.68rem;color:var(--muted)}
+/* BTNS */
+.btn-primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;background:linear-gradient(135deg,var(--gold),var(--gold3));color:var(--bg);font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.1em;border:none;border-radius:8px;cursor:pointer;transition:all .25s;margin-top:8px}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(212,168,67,.3)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-sec{display:flex;align-items:center;gap:6px;padding:10px 18px;border:1px solid var(--border);color:var(--muted);background:transparent;border-radius:8px;cursor:pointer;font-size:.83rem;font-weight:500;transition:all .2s}
+.btn-sec:hover{border-color:var(--gold);color:var(--gold)}
+.info-note{background:rgba(212,168,67,.07);border:1px solid var(--border);border-radius:8px;padding:13px;font-size:.8rem;color:var(--muted);line-height:1.7;margin-bottom:16px}
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty-icon{font-size:2.8rem;margin-bottom:12px;opacity:.35}
+@media(max-width:900px){.dgrid{grid-template-columns:1fr 1fr}.part-grid{grid-template-columns:1fr}}
+@media(max-width:680px){.sb{transform:translateX(-100%)}.main{margin-left:0}}
+</style>
+</head>
+<body>
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-lm">
+      <img src="Company Logo.png" alt="Divya Industries Logo" style="width:100%;height:100%;object-fit:contain;border-radius:50%;">
+    </div>
+    <div><div class="sb-brand">Divya Industries</div><span class="sb-tag">Client Portal</span></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Navigation</div>
+    <button class="sbi on" onclick="showPane('home',this)"><span>🏠</span>Dashboard</button>
+    <button class="sbi"    onclick="showPane('order',this)"><span>📦</span>Place Order</button>
+    <button class="sbi"    onclick="showPane('orders',this)"><span>📋</span>My Orders</button>
+    <button class="sbi"    onclick="showPane('notifs',this)"><span>🔔</span>Notifications<span class="sb-bdg" id="sbBdg">0</span></button>
+    <div class="sb-sec">Account</div>
+    <a href="index.html" class="sbi"><span>🌐</span>Main Website</a>
+    <button class="sbi" onclick="doLogout()"><span>🚪</span>Logout</button>
+  </nav>
+  <div class="sb-user">
+    <div class="sb-av" id="sbAv">U</div>
+    <div><div class="sb-uname" id="sbName">Customer</div><div class="sb-urole">Client Account</div></div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="tb-title" id="tbTitle">🏠 Dashboard</div>
+    <button class="nb" onclick="showPane('notifs',null)">🔔<span class="nb-cnt" id="nbCnt">0</span></button>
+  </div>
+  <div class="content">
+    <!-- HOME -->
+    <div class="pane on" id="pane-home">
+      <div class="welcome">
+        <h2>Welcome back, <span id="wlName" style="color:var(--gold2);font-style:italic">Customer</span>!</h2>
+        <p>Place orders, track deliveries, and manage payments from one place.</p>
+      </div>
+      <div class="dgrid">
+        <div class="dc"><div class="dc-icon">📦</div><div class="dc-num" id="stTotal">0</div><div class="dc-lbl">Total Orders</div></div>
+        <div class="dc"><div class="dc-icon">⚙️</div><div class="dc-num" id="stActive">0</div><div class="dc-lbl">Active</div></div>
+        <div class="dc"><div class="dc-icon">✅</div><div class="dc-num" id="stDel">0</div><div class="dc-lbl">Delivered</div></div>
+        <div class="dc"><div class="dc-icon">💰</div><div class="dc-num" id="stPay">0</div><div class="dc-lbl">Pending Payment</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+        <div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:20px">
+          <div style="font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;font-weight:600">Quick Actions</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <button class="sbi" style="border:1px solid var(--border);border-radius:8px;padding:11px 12px" onclick="showPane('order',null)">📦 Place New Order</button>
+            <button class="sbi" style="border:1px solid var(--border);border-radius:8px;padding:11px 12px" onclick="showPane('orders',null)">📋 View All Orders</button>
+            <button class="sbi" style="border:1px solid var(--border);border-radius:8px;padding:11px 12px" onclick="showPane('notifs',null)">🔔 Notifications</button>
+          </div>
+        </div>
+        <div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:20px">
+          <div style="font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;font-weight:600">Recent Orders</div>
+          <div id="recentOrders"><div class="empty"><div class="empty-icon">📦</div><p>No orders yet</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDER -->
+    <div class="pane" id="pane-order">
+      <div style="margin-bottom:20px">
+        <div style="font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:7px">Place New Order</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700">Select a <span style="color:var(--gold2);font-style:italic">Bus Part</span></div>
+      </div>
+      <div class="part-grid">
+        <div class="pc" onclick="openOrder('front')">
+          <div class="pc-vis front-bg">
+            <svg width="190" height="120" viewBox="0 0 190 120" fill="none">
+              <rect x="8" y="12" width="174" height="84" rx="7" fill="#1a2535" stroke="#d4a843" stroke-width="1.5"/>
+              <rect x="20" y="24" width="62" height="42" rx="4" fill="#0a1520" stroke="#d4a843" stroke-width="1"/>
+              <rect x="108" y="24" width="62" height="42" rx="4" fill="#0a1520" stroke="#d4a843" stroke-width="1"/>
+              <circle cx="36" cy="104" r="11" fill="#222" stroke="#d4a843" stroke-width="1.5"/>
+              <circle cx="154" cy="104" r="11" fill="#222" stroke="#d4a843" stroke-width="1.5"/>
+              <rect x="50" y="92" width="90" height="6" rx="2" fill="#d4a843" opacity=".6"/>
+              <circle cx="36" cy="17" r="6" fill="#d4a843" opacity=".8"/>
+              <circle cx="154" cy="17" r="6" fill="#d4a843" opacity=".8"/>
+              <text x="95" y="53" text-anchor="middle" fill="#d4a843" font-size="8" font-family="Bebas Neue" letter-spacing="2">FRONT PANEL</text>
+            </svg>
+          </div>
+          <div class="pc-body">
+            <span class="pc-tag">Front Parts</span>
+            <h3>Front Panel Assembly</h3>
+            <p>Windshield frames, bumpers, grille surrounds — Fiber or Steel</p>
+            <div class="pc-from">From ₹8,500 / unit</div>
+          </div>
+        </div>
+        <div class="pc" onclick="openOrder('rear')">
+          <div class="pc-vis rear-bg">
+            <svg width="190" height="120" viewBox="0 0 190 120" fill="none" style="animation-delay:1.5s">
+              <rect x="8" y="8" width="174" height="96" rx="7" fill="#2a1515" stroke="#d4a843" stroke-width="1.5"/>
+              <rect x="18" y="18" width="154" height="58" rx="4" fill="#1a0a0a" stroke="#d4a843" stroke-width="1"/>
+              <rect x="26" y="25" width="52" height="36" rx="3" fill="#0a0505" stroke="#d4a843" stroke-width=".8"/>
+              <rect x="112" y="25" width="52" height="36" rx="3" fill="#0a0505" stroke="#d4a843" stroke-width=".8"/>
+              <rect x="74" y="82" width="42" height="13" rx="3" fill="#333" stroke="#d4a843" stroke-width=".8"/>
+              <circle cx="38" cy="108" r="11" fill="#222" stroke="#d4a843" stroke-width="1.5"/>
+              <circle cx="152" cy="108" r="11" fill="#222" stroke="#d4a843" stroke-width="1.5"/>
+              <text x="95" y="52" text-anchor="middle" fill="#d4a843" font-size="8" font-family="Bebas Neue" letter-spacing="2">REAR PANEL</text>
+            </svg>
+          </div>
+          <div class="pc-body">
+            <span class="pc-tag">Rear Parts</span>
+            <h3>Rear Panel Assembly</h3>
+            <p>Tail panels, engine covers, rear bumpers, exhaust surrounds — Fiber or Steel</p>
+            <div class="pc-from">From ₹9,200 / unit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS LIST -->
+    <div class="pane" id="pane-orders">
+      <div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:6px">My Orders</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:700">Order <span style="color:var(--gold2);font-style:italic">History</span></div>
+        </div>
+        <button class="bsm g" onclick="showPane('order',null)">+ New Order</button>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Order ID</th><th>Part</th><th>Material</th><th>Qty</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="ordTbody"></tbody>
+        </table>
+        <div id="ordEmpty" class="empty" style="display:none"><div class="empty-icon">📦</div><p>No orders yet.<br>Place your first order!</p></div>
+      </div>
+    </div>
+
+    <!-- NOTIFS -->
+    <div class="pane" id="pane-notifs">
+      <div style="margin-bottom:20px">
+        <div style="font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:6px">Notifications</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:700">Your <span style="color:var(--gold2);font-style:italic">Updates</span></div>
+      </div>
+      <div id="notifList"></div>
+      <div id="notifEmpty" class="empty" style="display:none"><div class="empty-icon">🔔</div><p>No notifications yet.</p></div>
+    </div>
+  </div>
+</main>
+
+<!-- ORDER MODAL -->
+<div class="overlay" id="ordModal">
+  <div class="modal">
+    <div class="mhead"><h3 id="mTitle">Configure Order</h3><button class="mc" onclick="closeM('ordModal')">✕</button></div>
+    <div class="mbody">
+      <div class="steps" id="stepsRow">
+        <div class="step-i on" id="si1"><span class="sn">1</span><span>Material</span></div>
+        <div class="sl"></div>
+        <div class="step-i" id="si2"><span class="sn">2</span><span>Component</span></div>
+        <div class="sl"></div>
+        <div class="step-i" id="si3"><span class="sn">3</span><span>Qty & Price</span></div>
+      </div>
+
+      <!-- STEP 1: MATERIAL -->
+      <div id="ms1">
+        <p style="font-size:.82rem;color:var(--muted);margin-bottom:14px">Select material type:</p>
+        <div class="type-row">
+          <div class="topt" onclick="selMat('fiber',this)">
+            <span class="topt-icon">🧪</span>
+            <div class="topt-name">Fiber / FRP</div>
+            <div class="topt-desc">Lightweight fibre reinforced plastic panels</div>
+            <div class="topt-price">Multiplier ×1.0</div>
+          </div>
+          <div class="topt" onclick="selMat('steel',this)">
+            <span class="topt-icon">⚙️</span>
+            <div class="topt-name">Steel / MS</div>
+            <div class="topt-desc">Heavy-duty mild steel for maximum durability</div>
+            <div class="topt-price">Multiplier ×1.25</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: COMPONENT -->
+      <div id="ms2" style="display:none">
+        <p style="font-size:.82rem;color:var(--muted);margin-bottom:12px">Select component:</p>
+        <div id="compList"></div>
+      </div>
+
+      <!-- STEP 3: QTY & PRIORITY -->
+      <div id="ms3" style="display:none">
+        <div class="fg">
+          <label class="fl">Quantity (Units)</label>
+          <div class="qty-ctrl">
+            <button onclick="chgQty(-1)">−</button>
+            <input type="number" id="qtyInp" value="1" min="1" max="500" oninput="calcPrice()"/>
+            <button onclick="chgQty(1)">+</button>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label class="fl">Delivery Priority</label>
+          <div class="pri-opts">
+            <label class="pri-opt selected" id="priOpt_standard">
+              <input type="radio" name="pri" value="standard" checked>
+              <div class="pri-opt-body">
+                <div class="pri-opt-title">🐢 Standard</div>
+                <div class="pri-opt-sub">Approx. 30 working days</div>
+              </div>
+              <span class="pri-opt-badge">Base Price</span>
+            </label>
+            <label class="pri-opt" id="priOpt_express">
+              <input type="radio" name="pri" value="express">
+              <div class="pri-opt-body">
+                <div class="pri-opt-title">⚡ Express</div>
+                <div class="pri-opt-sub">Approx. 20 working days</div>
+              </div>
+              <span class="pri-opt-badge">+20%</span>
+            </label>
+            <label class="pri-opt" id="priOpt_urgent">
+              <input type="radio" name="pri" value="urgent">
+              <div class="pri-opt-body">
+                <div class="pri-opt-title">🚀 Urgent</div>
+                <div class="pri-opt-sub">Approx. 14 working days</div>
+              </div>
+              <span class="pri-opt-badge">+50%</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label class="fl">Notes (Optional)</label>
+          <textarea class="fi" id="noteInp" rows="2" placeholder="Bus model, size, custom requirements…"></textarea>
+        </div>
+
+        <div class="psum" id="psum"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:6px">
+        <button class="btn-sec" id="btnBack" onclick="mBack()" style="display:none">← Back</button>
+        <button class="btn-primary" id="btnNext" onclick="mNext()">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRACKING MODAL -->
+<div class="overlay" id="trkModal">
+  <div class="modal">
+    <div class="mhead"><h3>📍 Order Tracking</h3><button class="mc" onclick="closeM('trkModal')">✕</button></div>
+    <div class="mbody" id="trkContent"></div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="overlay" id="payModal">
+  <div class="modal">
+    <div class="mhead"><h3>💳 Complete Payment</h3><button class="mc" onclick="closeM('payModal')">✕</button></div>
+    <div class="mbody">
+      <div class="qr-wrap">
+        <p style="font-size:.82rem;color:var(--muted);margin-bottom:16px">Scan QR code with any UPI app to pay</p>
+        <div class="qr-box" id="qrBox"></div>
+        <div class="qr-amount" id="qrAmt">₹0</div>
+        <div class="qr-note" id="qrNote">Order: —</div>
+        <div class="info-note">Scan with PhonePe, GPay or Paytm. After paying, click "I've Paid" below.</div>
+        <button class="btn-primary" id="btnPay" onclick="doPay()">✅ I've Paid — Confirm Payment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK MODAL -->
+<div class="overlay" id="fbModal">
+  <div class="modal">
+    <div class="mhead"><h3>⭐ Leave Feedback</h3><button class="mc" onclick="closeM('fbModal')">✕</button></div>
+    <div class="mbody">
+      <p style="font-size:.84rem;color:var(--muted);margin-bottom:18px">Your order was delivered! Please rate your experience.</p>
+      <div class="fg"><label class="fl">Rating</label>
+        <div class="stars-input" id="starsRow">
+          <button class="star" onclick="setRating(1)">★</button><button class="star" onclick="setRating(2)">★</button>
+          <button class="star" onclick="setRating(3)">★</button><button class="star" onclick="setRating(4)">★</button>
+          <button class="star" onclick="setRating(5)">★</button>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Comments</label><textarea class="fi" id="fbComment" rows="3" placeholder="Tell us about your experience…"></textarea></div>
+      <button class="btn-primary" onclick="doFeedback()">Submit Feedback →</button>
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+// ── GUARD ──────────────────────────────────────────────────────────
+(function(){
+  var u = Session.getUser();
+  if(!u || u.role !== 'customer'){ window.location.replace('login.html'); }
+})();
+
+// ── STATE ──────────────────────────────────────────────────────────
+var user       = Session.getUser() || {};
+var mStep      = 1, mType='front', mMat=null, mComp=null, mRating=0, curOrderId=null;
+
+// Priority config — single source of truth
+var PRIORITY = {
+  standard: { label:'Standard', days:30, pct:0   },
+  express:  { label:'Express',  days:20, pct:20  },
+  urgent:   { label:'Urgent',   days:14, pct:50  }
+};
+
+var COMPS = {
+  front:{
+    fiber:[{n:'Windshield Frame (FRP)',p:8500},{n:'Front Bumper (FRP)',p:10000},{n:'Hood Panel (FRP)',p:7800},{n:'Grille Surround (FRP)',p:6200},{n:'Headlight Frame (FRP)',p:5800}],
+    steel:[{n:'Windshield Frame (MS)',p:10600},{n:'Front Bumper (Heavy Duty)',p:15000},{n:'Hood Panel (Steel)',p:12200},{n:'Grille Surround (Steel)',p:7700},{n:'Headlight Frame (MS)',p:7200},{n:'Front Chassis Mount',p:18000}]
+  },
+  rear:{
+    fiber:[{n:'Tail Panel Frame (FRP)',p:9200},{n:'Engine Bay Cover (FRP)',p:11000},{n:'Rear Bumper (FRP)',p:8800},{n:'Tail Light Frame (FRP)',p:6200}],
+    steel:[{n:'Tail Panel Frame (MS)',p:13700},{n:'Engine Bay Cover (Steel)',p:16800},{n:'Rear Bumper (Heavy Duty)',p:12750},{n:'Exhaust Surround (Steel)',p:11500},{n:'Tail Light Frame (MS)',p:8500},{n:'Rear Chassis Mount',p:18700}]
+  }
+};
+
+// ── INIT ───────────────────────────────────────────────────────────
+document.getElementById('sbName').textContent = user.name||'Customer';
+document.getElementById('sbAv').textContent   = (user.name||'U')[0].toUpperCase();
+document.getElementById('wlName').textContent = user.first_name||user.name||'Customer';
+loadAll();
+setInterval(loadAll, 6000);
+
+async function loadAll(){
+  await Promise.all([loadBadges(), loadStats()]);
+}
+async function loadBadges(){
+  var r = await API.getNotifications();
+  var cnt = r.unread_count||0;
+  document.getElementById('sbBdg').textContent = cnt;
+  var nb = document.getElementById('nbCnt');
+  nb.textContent=cnt; nb.style.display=cnt>0?'flex':'none';
+}
+async function loadStats(){
+  var r = await API.getOrders();
+  if(!r.success) return;
+  var ords = r.orders||[];
+  document.getElementById('stTotal').textContent = ords.length;
+  document.getElementById('stActive').textContent = ords.filter(o=>!['delivered'].includes(o.status)).length;
+  document.getElementById('stDel').textContent    = ords.filter(o=>o.status==='delivered').length;
+  document.getElementById('stPay').textContent    = ords.filter(o=>o.payment_enabled&&!o.payment_done).length;
+  renderRecent(ords);
+}
+function renderRecent(ords){
+  var el=document.getElementById('recentOrders');
+  var recent=ords.slice(0,4);
+  if(!recent.length){ el.innerHTML='<div class="empty"><div class="empty-icon">📦</div><p>No orders yet</p></div>'; return; }
+  el.innerHTML=recent.map(o=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+    <div><div style="font-size:.82rem;font-weight:600">${o.id}</div><div style="font-size:.7rem;color:var(--muted)">${o.part_type} · ${o.component}</div></div>
+    <span class="chip c-${o.status}">${fmtStatus(o.status)}</span></div>`).join('');
+}
+
+// ── PANE SWITCHER ──────────────────────────────────────────────────
+var titles={home:'🏠 Dashboard',order:'📦 Place Order',orders:'📋 My Orders',notifs:'🔔 Notifications'};
+function showPane(name, btn){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pane-'+name).classList.add('on');
+  document.querySelectorAll('.sbi').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  document.getElementById('tbTitle').textContent = titles[name]||'';
+  if(name==='orders') renderOrders();
+  if(name==='notifs') renderNotifs();
+  if(name==='home')   loadStats();
+}
+
+// ── ORDERS TABLE ───────────────────────────────────────────────────
+async function renderOrders(){
+  var r = await API.getOrders();
+  var ords = (r.orders||[]);
+  var tb=document.getElementById('ordTbody'), emp=document.getElementById('ordEmpty');
+  if(!ords.length){ tb.innerHTML=''; emp.style.display='block'; return; }
+  emp.style.display='none';
+  tb.innerHTML = ords.map(o=>{
+    var acts=`<div class="acts"><button class="bsm" onclick="openTrack('${o.id}')">📍 Track</button>`;
+    if(o.payment_enabled&&!o.payment_done) acts+=`<button class="bsm p" onclick="openPay('${o.id}','${o.total}')">💳 Pay</button>`;
+    if(o.status==='delivered'&&!o.feedback_given) acts+=`<button class="bsm g" onclick="openFb('${o.id}')">⭐ Feedback</button>`;
+    acts+='</div>';
+    return `<tr>
+      <td style="font-family:'Bebas Neue',sans-serif;color:var(--gold)">${o.id}</td>
+      <td>${o.part_type}</td>
+      <td>${o.material} · ${o.component}</td>
+      <td>${o.qty}</td>
+      <td style="font-family:'Bebas Neue',sans-serif">₹${Number(o.total).toLocaleString('en-IN')}</td>
+      <td><span class="chip c-${o.status}">${fmtStatus(o.status)}</span></td>
+      <td>${acts}</td></tr>`;
+  }).join('');
+}
+
+// ── NOTIFS ─────────────────────────────────────────────────────────
+async function renderNotifs(){
+  var r = await API.getNotifications();
+  await API.markAllRead();
+  loadBadges();
+  var notifs = r.notifications||[];
+  var el=document.getElementById('notifList'), emp=document.getElementById('notifEmpty');
+  if(!notifs.length){ el.innerHTML=''; emp.style.display='block'; return; }
+  emp.style.display='none';
+  var icons={order:'📦',tracking:'📍',payment:'💳',delivery:'🎉',feedback:'⭐',registration:'👤'};
+  el.innerHTML = notifs.map(n=>`<div class="ni ${n.is_read?'':'unread'}">
+    <span style="font-size:1.1rem">${icons[n.type]||'🔔'}</span>
+    <div><div class="ni-msg">${n.message}</div><div class="ni-time">${new Date(n.created_at).toLocaleString('en-IN')}</div></div>
+  </div>`).join('');
+}
+
+// ── ORDER MODAL ────────────────────────────────────────────────────
+function openOrder(type){
+  mType=type; mStep=1; mMat=null; mComp=null;
+  document.getElementById('mTitle').textContent = 'Order — '+(type==='front'?'Front':'Rear')+' Panel';
+  document.getElementById('ms1').style.display='block';
+  document.getElementById('ms2').style.display='none';
+  document.getElementById('ms3').style.display='none';
+  document.getElementById('btnBack').style.display='none';
+  document.getElementById('btnNext').textContent='Next →';
+  document.querySelectorAll('.topt').forEach(o=>o.classList.remove('sel'));
+  // Reset priority to standard
+  document.querySelector('input[name="pri"][value="standard"]').checked = true;
+  document.querySelectorAll('.pri-opt').forEach(o=>o.classList.remove('selected'));
+  document.getElementById('priOpt_standard').classList.add('selected');
+  updateSteps(1);
+  document.getElementById('ordModal').classList.add('open');
+}
+
+function selMat(mat,el){
+  mMat=mat;
+  document.querySelectorAll('.topt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function buildComps(){
+  var list=document.getElementById('compList');
+  list.innerHTML='';
+  (COMPS[mType][mMat]||[]).forEach((c,i)=>{
+    var d=document.createElement('div');
+    d.className='copt'; d.dataset.idx=i;
+    d.innerHTML=`<span class="copt-name">${c.n}</span><span class="copt-price">₹${c.p.toLocaleString('en-IN')}</span>`;
+    d.onclick=()=>{
+      mComp={name:c.n,price:c.p};
+      document.querySelectorAll('.copt').forEach(x=>x.classList.remove('sel'));
+      d.classList.add('sel');
+    };
+    list.appendChild(d);
+  });
+}
+
+function mNext(){
+  if(mStep===1){
+    if(!mMat){alert('Please choose a material type.');return;}
+    buildComps();
+    document.getElementById('ms1').style.display='none';
+    document.getElementById('ms2').style.display='block';
+    document.getElementById('btnBack').style.display='flex';
+    mStep=2; updateSteps(2);
+  } else if(mStep===2){
+    if(!mComp){alert('Please select a component.');return;}
+    document.getElementById('ms2').style.display='none';
+    document.getElementById('ms3').style.display='block';
+    document.getElementById('btnNext').textContent='Place Order 🛒';
+    document.getElementById('qtyInp').value=1;
+    document.getElementById('noteInp').value='';
+    calcPrice();
+    mStep=3; updateSteps(3);
+  } else if(mStep===3){
+    doPlaceOrder();
+  }
+}
+
+function mBack(){
+  if(mStep===2){
+    document.getElementById('ms2').style.display='none';
+    document.getElementById('ms1').style.display='block';
+    document.getElementById('btnBack').style.display='none';
+    mStep=1; updateSteps(1);
+  } else if(mStep===3){
+    document.getElementById('ms3').style.display='none';
+    document.getElementById('ms2').style.display='block';
+    document.getElementById('btnNext').textContent='Next →';
+    mStep=2; updateSteps(2);
+  }
+}
+
+function updateSteps(s){
+  for(var i=1;i<=3;i++){
+    var el=document.getElementById('si'+i);
+    el.className='step-i'+(i<s?' done':i===s?' on':'');
+    el.querySelector('.sn').textContent=i<s?'✓':i;
+  }
+}
+
+function chgQty(d){
+  var inp=document.getElementById('qtyInp');
+  inp.value=Math.max(1,Math.min(500,(parseInt(inp.value)||1)+d));
+  calcPrice();
+}
+
+// ── CALC PRICE (the key fix) ───────────────────────────────────────
+function calcPrice(){
+  if(!mComp) return null;
+
+  var qty = Math.max(1, parseInt(document.getElementById('qtyInp').value) || 1);
+
+  // Get selected priority
+  var checkedRadio = document.querySelector('input[name="pri"]:checked');
+  var priKey = checkedRadio ? checkedRadio.value : 'standard';
+  var pri = PRIORITY[priKey];
+
+  // Base unit price (with material multiplier already baked into COMPS prices)
+  var unitBase = mComp.price;
+
+  // Subtotal before priority
+  var subtotal = unitBase * qty;
+
+  // Priority surcharge = subtotal × (pct / 100)
+  var priCharge = Math.round(subtotal * (pri.pct / 100));
+
+  // Total before GST
+  var preGst = subtotal + priCharge;
+
+  // GST 18%
+  var gst = Math.round(preGst * 0.18);
+
+  // Grand total
+  var total = preGst + gst;
+
+  // Estimated delivery date
+  var del = new Date();
+  del.setDate(del.getDate() + pri.days);
+  var delStr = del.toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+
+  // Build summary HTML
+  var priHtml = pri.pct > 0
+    ? `<div class="pr pri-row"><span>Priority Surcharge (${pri.label} +${pri.pct}%)</span><span>+ ₹${priCharge.toLocaleString('en-IN')}</span></div>`
+    : `<div class="pr"><span>Priority Surcharge</span><span>—</span></div>`;
+
+  document.getElementById('psum').innerHTML = `
+    <div class="pr"><span>Unit Price</span><span>₹${unitBase.toLocaleString('en-IN')}</span></div>
+    <div class="pr"><span>Quantity</span><span>× ${qty}</span></div>
+    <div class="pr"><span>Subtotal</span><span>₹${subtotal.toLocaleString('en-IN')}</span></div>
+    ${priHtml}
+    <div class="pr"><span>GST (18%)</span><span>₹${gst.toLocaleString('en-IN')}</span></div>
+    <div class="pr tot"><span>Grand Total</span><span>₹${total.toLocaleString('en-IN')}</span></div>
+    <div class="psum-del">📅 Est. Delivery: <strong style="color:var(--white)">${delStr}</strong> &nbsp;·&nbsp; ${pri.days} working days</div>
+  `;
+
+  return { unitBase, qty, subtotal, priCharge, gst, total, priKey, priDays: pri.days };
+}
+
+// Wire up priority radio change → recalculate
+document.querySelectorAll('input[name="pri"]').forEach(function(radio){
+  radio.addEventListener('change', function(){
+    // Update selected styling on labels
+    document.querySelectorAll('.pri-opt').forEach(function(lbl){
+      lbl.classList.remove('selected');
+    });
+    document.getElementById('priOpt_' + this.value).classList.add('selected');
+    calcPrice();
+  });
+});
+
+async function doPlaceOrder(){
+  var data = calcPrice();
+  if(!data){ alert('Error calculating price.'); return; }
+  var btn = document.getElementById('btnNext');
+  btn.disabled=true; btn.textContent='Placing order…';
+  var r = await API.placeOrder({
+    part_type:    mType==='front' ? 'Front Panel' : 'Rear Panel',
+    material:     mMat.charAt(0).toUpperCase()+mMat.slice(1),
+    component:    mComp.name,
+    qty:          data.qty,
+    unit_price:   data.unitBase,
+    total:        data.total,
+    priority:     data.priKey,
+    priority_days:data.priDays,
+    notes:        document.getElementById('noteInp').value
+  });
+  btn.disabled=false; btn.textContent='Place Order 🛒';
+  if(r.success){
+    closeM('ordModal');
+    showPane('orders',null);
+    alert('✅ Order placed! Admin will confirm it shortly. Check "My Orders" for updates.');
+  } else {
+    alert('❌ '+(r.error||'Failed to place order.'));
+  }
+}
+
+// ── TRACKING ──────────────────────────────────────────────────────
+async function openTrack(oid){
+  curOrderId=oid;
+  var r = await API.getOrder(oid);
+  if(!r.success){alert('Could not load order.');return;}
+  var o=r.order, tk=o.tracking||[];
+  document.getElementById('trkContent').innerHTML=`
+    <div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--gold)">${o.id}</span>
+      <span class="chip c-${o.status}">${fmtStatus(o.status)}</span>
+      <span style="font-size:.74rem;color:var(--muted)">${o.part_type} · ${o.material} · Qty:${o.qty}</span>
+    </div>
+    <div class="tline">${tk.map((t,i)=>`<div class="titem">
+      ${i<tk.length-1?'<div class="tvline"></div>':''}
+      <div class="tdot done">✓</div>
+      <div class="tinfo"><h4>${t.stage}</h4><p>${t.note||''}</p><span class="ttime">${new Date(t.time||t.created_at).toLocaleString('en-IN')}</span></div>
+    </div>`).join('')}</div>
+    ${o.payment_enabled&&!o.payment_done?`<button class="btn-primary" style="margin-top:16px" onclick="closeM('trkModal');openPay('${o.id}','${o.total}')">💳 Pay Now</button>`:''}
+    ${o.status==='delivered'&&!o.feedback_given?`<button class="btn-primary" style="margin-top:10px;background:linear-gradient(135deg,var(--gold3),var(--gold))" onclick="closeM('trkModal');openFb('${o.id}')">⭐ Leave Feedback</button>`:''}`;
+  document.getElementById('trkModal').classList.add('open');
+}
+
+// ── PAYMENT ───────────────────────────────────────────────────────
+function openPay(oid, total){
+  curOrderId=oid;
+  document.getElementById('qrAmt').textContent='₹'+Number(total).toLocaleString('en-IN');
+  document.getElementById('qrNote').textContent='Order: '+oid+' | Divya Industries';
+  document.getElementById('qrBox').innerHTML=makeQR(`upi://pay?pa=divyaindustries@upi&pn=Divya+Industries&am=${total}&tn=${oid}`);
+  document.getElementById('btnPay').disabled=false;
+  document.getElementById('btnPay').textContent="✅ I've Paid — Confirm Payment";
+  document.getElementById('payModal').classList.add('open');
+}
+function makeQR(text){
+  var s=196,m=21,cs=Math.floor(s/m),hash=0;
+  for(var i=0;i<text.length;i++) hash=((hash<<5)-hash+text.charCodeAt(i))|0;
+  var cells='';
+  for(var r=0;r<m;r++) for(var c=0;c<m;c++){
+    var isCorn=(r<7&&c<7)||(r<7&&c>=m-7)||(r>=m-7&&c<7);
+    var isFin=isCorn&&(r===0||r===6||c===0||c===6);
+    var v=isCorn?(isFin?1:0):((Math.sin(hash+r*c*7)*9999)%1>.45?1:0);
+    if(v) cells+=`<rect x="${c*cs}" y="${r*cs}" width="${cs}" height="${cs}" fill="#000"/>`;
+  }
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><rect width="${s}" height="${s}" fill="white"/>${cells}</svg>`;
+}
+async function doPay(){
+  var btn=document.getElementById('btnPay');
+  btn.disabled=true; btn.textContent='Confirming…';
+  var r = await API.confirmPayment(curOrderId);
+  if(r.success){
+    closeM('payModal'); renderOrders();
+    alert('✅ Payment confirmed! Admin has been notified. Your order will be delivered soon.');
+  } else {
+    alert('❌ '+(r.error||'Payment confirmation failed.'));
+    btn.disabled=false; btn.textContent="✅ I've Paid — Confirm Payment";
+  }
+}
+
+// ── FEEDBACK ─────────────────────────────────────────────────────
+function openFb(oid){ curOrderId=oid; mRating=0; document.querySelectorAll('.star').forEach(s=>s.classList.remove('on')); document.getElementById('fbComment').value=''; document.getElementById('fbModal').classList.add('open'); }
+function setRating(r){ mRating=r; document.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('on',i<r)); }
+async function doFeedback(){
+  if(!mRating){alert('Please select a star rating.');return;}
+  var r = await API.submitFeedback(curOrderId, mRating, document.getElementById('fbComment').value);
+  if(r.success){ closeM('fbModal'); renderOrders(); alert('⭐ Thank you! Your feedback has been sent.'); }
+  else alert('❌ '+(r.error||'Failed to submit feedback.'));
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────
+function closeM(id){ document.getElementById(id).classList.remove('open'); }
+function fmtStatus(s){ return({pending:'Pending',confirmed:'Confirmed',processing:'Processing',ready_payment:'Ready–Payment',paid:'Paid',delivered:'Delivered'})[s]||s; }
+function doLogout(){ API.logout().then(()=>{ window.location.href='login.html'; }); }
+document.querySelectorAll('.overlay').forEach(m=>{ m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }); });
+</script>
+</body>
+</html>

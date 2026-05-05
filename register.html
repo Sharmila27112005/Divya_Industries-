@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Register — Divya Industries</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#08080e;--panel:#151520;--gold:#d4a843;--gold2:#f0c060;--gold3:#a07830;--white:#f0ebe0;--muted:#7a7a8a;--border:rgba(212,168,67,.2)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--ink);color:var(--white);min-height:100vh;display:flex;flex-direction:column}
+.bg{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(212,168,67,.03)1px,transparent 1px),linear-gradient(90deg,rgba(212,168,67,.03)1px,transparent 1px);background-size:60px 60px}
+header{padding:18px 5%;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:10;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none}
+.logo-i{width:40px;height:40px;border:1.5px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.logo-n{font-family:'Bebas Neue',sans-serif;letter-spacing:.1em;font-size:1rem;color:var(--white);display:block}
+.logo-s{font-size:.55rem;letter-spacing:.25em;color:var(--gold);text-transform:uppercase}
+.back-btn{font-size:.74rem;color:var(--muted);text-decoration:none;transition:color .2s}
+.back-btn:hover{color:var(--gold)}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 16px;position:relative;z-index:1}
+.card{width:100%;max-width:500px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:36px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold3),var(--gold2),var(--gold3))}
+.card-icon{width:52px;height:52px;background:rgba(212,168,67,.1);border:1px solid rgba(212,168,67,.25);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto 16px}
+h1{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:700;text-align:center;margin-bottom:5px}
+.sub{font-size:.81rem;color:var(--muted);text-align:center;margin-bottom:18px}
+.note{background:rgba(212,168,67,.07);border:1px solid rgba(212,168,67,.2);border-radius:7px;padding:11px 14px;font-size:.77rem;color:var(--muted);line-height:1.6;margin-bottom:18px}
+.note b{color:var(--gold)}
+.msg-box{padding:12px 14px;border-radius:7px;font-size:.82rem;margin-bottom:14px;display:none;line-height:1.55}
+.msg-box.error{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
+.msg-box.success{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:#86efac}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg{margin-bottom:13px}
+.fl{display:block;font-size:.67rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.fi{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--border);border-radius:7px;padding:11px 13px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:all .22s}
+.fi:focus{border-color:var(--gold);background:rgba(212,168,67,.05)}
+.fi::placeholder{color:rgba(122,122,138,.5);font-size:.81rem}
+select.fi{cursor:pointer}
+select.fi option{background:#0f0f1a;color:var(--white)}
+.btn-submit{width:100%;padding:13px;background:linear-gradient(135deg,var(--gold),var(--gold3));color:var(--ink);font-family:'Bebas Neue',sans-serif;font-size:1.08rem;letter-spacing:.14em;border:none;border-radius:8px;cursor:pointer;transition:all .25s;margin-top:4px}
+.btn-submit:hover:not([disabled]){transform:translateY(-2px);box-shadow:0 10px 26px rgba(212,168,67,.28)}
+.btn-submit[disabled]{opacity:.55;cursor:not-allowed}
+.foot{text-align:center;margin-top:16px;font-size:.82rem;color:var(--muted)}
+.foot a{color:var(--gold);font-weight:600;text-decoration:none}
+.foot a:hover{text-decoration:underline}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<header>
+  <a href="index.html" class="logo">
+    <div class="logo-i">🏭</div>
+    <div><span class="logo-n">Divya Industries</span><span class="logo-s">Customer Portal</span></div>
+  </a>
+  <a href="index.html" class="back-btn">← Back to Home</a>
+</header>
+<main>
+  <div class="card">
+    <div class="card-icon">📋</div>
+    <h1>Create Account</h1>
+    <p class="sub">Register as a customer to place and track orders</p>
+    <div class="note">⚠️ This registration is for <b>customers only</b>. Admin is notified of all registrations.</div>
+
+    <div class="msg-box" id="msg"></div>
+
+    <div class="row">
+      <div class="fg"><label class="fl">First Name *</label><input class="fi" id="r-fname" placeholder="Ramesh" maxlength="80"/></div>
+      <div class="fg"><label class="fl">Last Name</label><input class="fi" id="r-lname" placeholder="Kumar" maxlength="80"/></div>
+    </div>
+    <div class="fg"><label class="fl">Email Address *</label><input class="fi" type="email" id="r-email" placeholder="ramesh@example.com"/></div>
+    <div class="fg"><label class="fl">Phone Number</label><input class="fi" type="tel" id="r-phone" placeholder="+91 98765 43210"/></div>
+    <div class="fg"><label class="fl">Company / Organization</label><input class="fi" id="r-company" placeholder="KPN Travels, TNSTC, etc."/></div>
+    <div class="fg">
+      <label class="fl">Business Type *</label>
+      <select class="fi" id="r-biztype">
+        <option value="" disabled selected>Select your business type</option>
+        <option value="State Transport Corporation">State Transport Corporation</option>
+        <option value="Private Bus Operator">Private Bus Operator</option>
+        <option value="Tour &amp; Travel Company">Tour &amp; Travel Company</option>
+        <option value="Logistics Company">Logistics Company</option>
+        <option value="Individual / Contractor">Individual / Contractor</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">City / Location</label><input class="fi" id="r-city" placeholder="Chennai, Coimbatore, etc."/></div>
+    <div class="row">
+      <div class="fg"><label class="fl">Password *</label><input class="fi" type="password" id="r-pass" placeholder="Minimum 6 characters"/></div>
+      <div class="fg"><label class="fl">Confirm Password *</label><input class="fi" type="password" id="r-pass2" placeholder="Repeat password"/></div>
+    </div>
+
+    <button class="btn-submit" id="btn-reg" onclick="doRegister()">Create Account →</button>
+    <div class="foot">Already have an account? <a href="login.html">Sign In</a></div>
+  </div>
+</main>
+<!-- ✅ FIX: ADD THIS LINE -->
+<script src="api.js?v=1000"></script>
+
+<script>
+  console.log("REGISTER JS LOADED");
+
+function val(id) { return document.getElementById(id).value.trim(); }
+
+function showMsg(type, text) {
+    var el = document.getElementById('msg');
+    el.className = 'msg-box ' + type;
+    el.textContent = text;
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function hideMsg() {
+    var el = document.getElementById('msg');
+    el.style.display = 'none';
+}
+
+async function doRegister() {
+    hideMsg();
+    console.log("BUTTON CLICKED");
+
+    var fname   = val('r-fname');
+    var email   = val('r-email').toLowerCase();
+    var bizType = val('r-biztype');
+    var pass    = document.getElementById('r-pass').value;
+    var pass2   = document.getElementById('r-pass2').value;
+
+    // Validate
+    if (!fname)   { showMsg('error', '❌ First name is required.'); return; }
+    if (!email)   { showMsg('error', '❌ Email address is required.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showMsg('error', '❌ Please enter a valid email address.'); return; }
+    if (!pass)    { showMsg('error', '❌ Password is required.'); return; }
+    if (pass.length < 6) { showMsg('error', '❌ Password must be at least 6 characters.'); return; }
+    if (pass !== pass2)  { showMsg('error', '❌ Passwords do not match.'); return; }
+
+    var btn = document.getElementById('btn-reg');
+    btn.setAttribute('disabled', 'true');
+    btn.textContent = 'Creating account…';
+
+    try {
+        var result = await API.register({
+            first_name: fname,
+            last_name:  val('r-lname'),
+            email:      email,
+            phone:      val('r-phone'),
+            company:    val('r-company'),
+            biz_type:   bizType,
+            city:       val('r-city'),
+            password:   pass,
+        });
+
+        if (result && result.success) {
+            showMsg('success', '✅ Account created successfully! Redirecting to login…');
+            setTimeout(function() { window.location.href = 'login.html'; }, 1400);
+        } else {
+            var errMsg = (result && result.error) ? result.error : 'Registration failed. Please try again.';
+            showMsg('error', '❌ ' + errMsg);
+            btn.removeAttribute('disabled');
+            btn.textContent = 'Create Account →';
+        }
+    } catch(e) {
+        showMsg('error', '❌ Unexpected error: ' + e.message);
+        btn.removeAttribute('disabled');
+        btn.textContent = 'Create Account →';
+    }
+}
+</script>
+</body>
+</html>

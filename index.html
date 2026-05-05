@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Divya Industries — Precision Bus Body Fabrication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#08080e;--dark:#0f0f1a;--panel:#151520;--glass:rgba(255,255,255,0.03);
+  --gold:#d4a843;--gold2:#f0c060;--gold3:#a07830;
+  --white:#f0ebe0;--muted:#7a7a8a;--border:rgba(212,168,67,0.15);
+  --glow:rgba(212,168,67,0.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--ink);color:var(--white);overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+ 
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;background:var(--ink);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;transition:opacity .6s ease,visibility .6s ease}
+#loader.gone{opacity:0;visibility:hidden;pointer-events:none}
+.ld-ring{width:90px;height:90px;border-radius:50%;border:1px solid var(--border);position:relative;display:flex;align-items:center;justify-content:center;animation:ringPulse 2s ease infinite}
+.ld-ring::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid transparent;border-top-color:var(--gold);animation:spin 1.2s linear infinite}
+.ld-icon{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%}
+.ld-name{font-family:'Bebas Neue',sans-serif;letter-spacing:.3em;color:var(--gold);font-size:1.2rem}
+.ld-bar{width:180px;height:2px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.ld-fill{height:100%;background:linear-gradient(90deg,var(--gold3),var(--gold2));animation:fill 2.2s ease forwards}
+@keyframes fill{to{width:100%}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ringPulse{0%,100%{box-shadow:0 0 0 0 var(--glow)}50%{box-shadow:0 0 30px 8px var(--glow)}}
+ 
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 6%;transition:all .4s ease}
+nav.scrolled{background:rgba(8,8,14,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:44px;height:44px;border:1px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;position:relative;overflow:hidden}
+.logo-mark::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--border)}
+.logo-text .ln{display:block;font-family:'Bebas Neue',sans-serif;letter-spacing:.1em;font-size:1.1rem}
+.logo-text .ls{display:block;font-size:.6rem;letter-spacing:.3em;color:var(--gold);text-transform:uppercase}
+.nav-right{display:flex;align-items:center;gap:20px}
+.nav-link{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,235,224,.6);font-weight:500;transition:color .3s;position:relative;padding-bottom:3px}
+.nav-link::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .3s}
+.nav-link:hover{color:var(--white)}
+.nav-link:hover::after{transform:scaleX(1)}
+.btn-nav{padding:9px 22px;border:1px solid var(--gold);border-radius:2px;font-size:.74rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);transition:all .3s;font-weight:600}
+.btn-nav:hover{background:var(--gold);color:var(--ink)}
+.btn-nav.filled{background:var(--gold);color:var(--ink)}
+.btn-nav.filled:hover{background:var(--gold2)}
+ 
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:100px 6% 60px}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(212,168,67,.03)1px,transparent 1px),linear-gradient(90deg,rgba(212,168,67,.03)1px,transparent 1px);background-size:70px 70px;animation:gridDrift 40s linear infinite}
+@keyframes gridDrift{to{background-position:70px 70px}}
+.hero-glow{position:absolute;right:-10%;top:10%;width:60vw;height:70vh;background:radial-gradient(ellipse,rgba(212,168,67,.07) 0%,transparent 65%);pointer-events:none}
+.hero-content{position:relative;z-index:2;max-width:620px}
+.hero-eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:24px;opacity:0;animation:fadeUp .8s .4s forwards}
+.eyebrow-line{width:36px;height:1px;background:var(--gold)}
+.eyebrow-text{font-size:.68rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold)}
+.hero-h1{font-family:'Playfair Display',serif;font-size:clamp(3rem,6vw,5.5rem);font-weight:900;line-height:1.04;margin-bottom:24px;opacity:0;animation:fadeUp .8s .55s forwards}
+.hero-h1 em{font-style:italic;color:var(--gold2)}
+.hero-p{font-size:1.05rem;line-height:1.85;color:rgba(240,235,224,.58);max-width:500px;margin-bottom:40px;font-weight:300;opacity:0;animation:fadeUp .8s .7s forwards}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:64px;opacity:0;animation:fadeUp .8s .85s forwards}
+.btn-gold{display:inline-flex;align-items:center;gap:8px;padding:15px 34px;background:var(--gold);color:var(--ink);font-size:.76rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;border-radius:2px;transition:all .3s;position:relative;overflow:hidden}
+.btn-gold::before{content:'';position:absolute;inset:0;background:var(--gold2);transform:translateX(-100%);transition:transform .35s ease}
+.btn-gold:hover::before{transform:translateX(0)}
+.btn-gold span{position:relative;z-index:1}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(212,168,67,.3)}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;padding:14px 34px;border:1px solid rgba(240,235,224,.2);color:rgba(240,235,224,.65);font-size:.76rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;border-radius:2px;transition:all .3s}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+.hero-stats{display:flex;gap:0;opacity:0;animation:fadeUp .8s 1s forwards}
+.hstat{padding:18px 32px;border-left:1px solid var(--border)}
+.hstat:first-child{padding-left:0;border-left:none}
+.hstat-n{display:block;font-family:'Bebas Neue',sans-serif;font-size:2.4rem;color:var(--gold);line-height:1;margin-bottom:3px}
+.hstat-l{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HERO ORBITAL VISUAL ── */
+.hero-visual{
+  position:absolute;
+  right:-2%;
+  top:50%;
+  transform:translateY(-50%);
+  width:52vw;
+  max-width:680px;
+  aspect-ratio:1;
+  opacity:0;
+  animation:fadeIn 1.4s ease .9s forwards;
+  pointer-events:none;
+  z-index:1;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.hex-ring{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  border:1px solid rgba(212,168,67,.18);
+  animation:slowSpin 22s linear infinite;
+}
+.hex-ring:nth-child(2){
+  inset:10%;
+  border-color:rgba(212,168,67,.26);
+  animation-duration:15s;
+  animation-direction:reverse;
+}
+.hex-ring:nth-child(3){
+  inset:20%;
+  border-color:rgba(212,168,67,.38);
+  animation-duration:10s;
+}
+.hex-ring::before{
+  content:'◈';
+  position:absolute;
+  top:0;left:50%;
+  transform:translate(-50%,-50%);
+  color:var(--gold);
+  font-size:1rem;
+  text-shadow:0 0 10px var(--gold);
+}
+.hex-ring:nth-child(2)::before{content:'◆';font-size:.8rem;top:100%;left:50%}
+.hex-ring:nth-child(3)::before{content:'◇';font-size:.7rem;top:50%;left:100%;transform:translate(-50%,-50%)}
+/* Orbit dots */
+.orbit-dot{
+  position:absolute;
+  width:10px;height:10px;
+  background:var(--gold);
+  border-radius:50%;
+  box-shadow:0 0 16px 3px rgba(212,168,67,.6);
+}
+.hex-ring:nth-child(1) .orbit-dot{bottom:0;left:50%;transform:translate(-50%,50%)}
+.hex-ring:nth-child(2) .orbit-dot{top:50%;right:0;transform:translate(50%,-50%);width:8px;height:8px;background:var(--gold2);box-shadow:0 0 12px 2px rgba(240,192,96,.5)}
+.hex-ring:nth-child(3) .orbit-dot{top:0;left:30%;transform:translate(-50%,-50%);width:7px;height:7px;background:var(--gold3);box-shadow:0 0 10px 2px rgba(160,120,48,.5)}
+/* Extra tick marks on outer ring */
+.hex-ring:nth-child(1)::after{
+  content:'';
+  position:absolute;
+  width:100%;height:100%;
+  border-radius:50%;
+  border:1px dashed rgba(212,168,67,.06);
+  top:0;left:0;
+}
+.hero-center-piece{
+  position:absolute;
+  inset:30%;
+  background:radial-gradient(circle,#1c1c30 0%,#0d0d18 100%);
+  border-radius:50%;
+  border:1px solid rgba(212,168,67,.3);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  box-shadow:
+    0 0 80px rgba(212,168,67,.14),
+    0 0 160px rgba(212,168,67,.06),
+    inset 0 0 50px rgba(0,0,0,.5);
+}
+.hero-center-piece img{
+  width:78%;height:78%;
+  object-fit:contain;
+  border-radius:50%;
+  filter:drop-shadow(0 0 20px rgba(212,168,67,.3));
+}
+@keyframes slowSpin{to{transform:rotate(360deg)}}
+
+/* ── TICKER ── */
+.ticker{background:var(--gold);padding:14px 0;overflow:hidden}
+.ticker-track{display:flex;gap:0;animation:tickMove 22s linear infinite;white-space:nowrap}
+.t-item{display:inline-flex;align-items:center;gap:14px;padding:0 28px;font-family:'Bebas Neue',sans-serif;font-size:.9rem;letter-spacing:.2em;color:var(--ink)}
+.t-dot{width:5px;height:5px;background:rgba(0,0,0,.35);border-radius:50%}
+@keyframes tickMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+ 
+/* ── ABOUT ── */
+.section{padding:110px 6%;position:relative}
+.s-label{display:block;font-size:.65rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;font-weight:600}
+.s-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:700;line-height:1.1;color:var(--white);margin-bottom:12px}
+.s-title span{color:var(--gold2);font-style:italic}
+.s-rule{width:56px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin:18px 0 44px}
+.s-rule.center{margin:18px auto 44px}
+.tc{text-align:center}
+.about-wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;max-width:1200px;margin:0 auto}
+.abt-visual{position:relative}
+.abt-frame{aspect-ratio:1;border:1px solid var(--border);border-radius:4px;background:var(--panel);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.abt-frame::before{content:'';position:absolute;inset:14px;border:1px dashed var(--border);border-radius:2px}
+.factory-icon{font-size:5.5rem;animation:floatAnim 4s ease-in-out infinite;filter:drop-shadow(0 0 20px var(--gold))}
+@keyframes floatAnim{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.abt-badge{position:absolute;bottom:-20px;right:-20px;width:100px;height:100px;background:var(--gold);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 32px rgba(212,168,67,.4)}
+.abt-badge .bn{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--ink);line-height:1}
+.abt-badge .bl{font-size:.58rem;color:var(--ink);opacity:.75;text-align:center;letter-spacing:.05em;line-height:1.3;text-transform:uppercase}
+.abt-corner{position:absolute;top:-16px;left:-16px;width:70px;height:70px;border-top:2px solid var(--gold);border-left:2px solid var(--gold)}
+.feature-list{display:flex;flex-direction:column;gap:16px;margin:28px 0 36px}
+.feat{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--border);border-radius:4px;background:var(--panel);transition:all .3s}
+.feat:hover{border-color:var(--gold);transform:translateX(5px)}
+.feat-icon{width:38px;height:38px;border:1px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;background:rgba(212,168,67,.06)}
+.feat h4{font-size:.88rem;font-weight:600;margin-bottom:3px}
+.feat p{font-size:.8rem;color:var(--muted);line-height:1.5}
+.about-lead{font-family:'Playfair Display',serif;font-size:1.25rem;font-style:italic;color:rgba(240,235,224,.82);line-height:1.7;margin-bottom:18px}
+.about-body{font-size:.88rem;color:var(--muted);line-height:1.9}
+ 
+/* ── VISION/MISSION ── */
+.vm-section{background:var(--dark)}
+.vm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden;max-width:1200px;margin:0 auto}
+.vm-card{padding:44px 32px;background:var(--panel);position:relative;overflow:hidden;transition:background .35s}
+.vm-card:hover{background:#1a1a28}
+.vm-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold3),var(--gold2),var(--gold3));transform:scaleX(0);transition:transform .35s}
+.vm-card:hover::before{transform:scaleX(1)}
+.vm-num{font-family:'Bebas Neue',sans-serif;font-size:5rem;color:rgba(212,168,67,.05);position:absolute;top:12px;right:16px;line-height:1}
+.vm-icon{font-size:2.2rem;margin-bottom:14px;display:block}
+.vm-tag{font-size:.62rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:12px;display:block}
+.vm-card h3{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:600;color:var(--white);margin-bottom:14px;line-height:1.3}
+.vm-card p{font-size:.84rem;color:var(--muted);line-height:1.85}
+.values-list{list-style:none;margin-top:4px}
+.values-list li{font-size:.82rem;color:var(--muted);padding:7px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;transition:color .2s}
+.values-list li:last-child{border-bottom:none}
+.values-list li:hover{color:var(--white)}
+.values-list li::before{content:'→';color:var(--gold);font-size:.75rem}
+ 
+/* ── PRODUCTS ── */
+.products-section{background:var(--ink)}
+.prod-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;max-width:1200px;margin:0 auto}
+.prod-card{background:var(--panel);border:1px solid var(--border);border-radius:4px;overflow:hidden;transition:all .4s;cursor:pointer;position:relative}
+.prod-card:hover{transform:translateY(-8px);border-color:var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.prod-visual{height:260px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.front-bg{background:linear-gradient(135deg,#0d1520,#1a2a3a)}
+.rear-bg{background:linear-gradient(135deg,#1a0d0d,#3a1515)}
+.prod-visual::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(212,168,67,.15),transparent 70%)}
+.bus-img{position:relative;z-index:1;text-align:center}
+.bus-img .bi-label{font-family:'Bebas Neue',sans-serif;font-size:.7rem;letter-spacing:.5em;color:rgba(212,168,67,.5);display:block;margin-top:8px}
+.bus-svg{filter:drop-shadow(0 0 24px rgba(212,168,67,.35));animation:floatAnim 3.5s ease-in-out infinite}
+.prod-badge{position:absolute;top:14px;right:14px;background:var(--gold);color:var(--ink);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;padding:3px 10px;border-radius:20px}
+.prod-body{padding:26px}
+.prod-tag{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:600;display:block;margin-bottom:8px}
+.prod-body h3{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--white);margin-bottom:10px}
+.prod-body p{font-size:.82rem;color:var(--muted);line-height:1.75;margin-bottom:18px}
+.prod-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.prod-tags span{font-size:.67rem;padding:3px 10px;border:1px solid var(--border);border-radius:20px;color:rgba(240,235,224,.45);letter-spacing:.06em}
+.btn-outline-gold{display:inline-flex;align-items:center;gap:6px;padding:9px 22px;border:1px solid var(--gold);color:var(--gold);font-size:.7rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;border-radius:2px;transition:all .3s}
+.btn-outline-gold:hover{background:var(--gold);color:var(--ink)}
+ 
+/* ── CLIENTS ── */
+.clients-section{background:var(--dark)}
+.logos-row{overflow:hidden;margin-bottom:60px}
+.logos-track{display:flex;animation:tickMove 18s linear infinite}
+.client-chip{display:inline-flex;align-items:center;padding:12px 28px;margin:0 7px;border:1px solid var(--border);border-radius:4px;white-space:nowrap;font-family:'Bebas Neue',sans-serif;font-size:.85rem;letter-spacing:.15em;color:rgba(240,235,224,.35);background:var(--panel);transition:all .3s}
+.client-chip:hover{border-color:var(--gold);color:var(--gold)}
+.testimonials{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1200px;margin:0 auto}
+.tcard{padding:32px;background:var(--panel);border:1px solid var(--border);border-radius:4px;position:relative;transition:all .3s}
+.tcard:hover{border-color:var(--gold);transform:translateY(-4px)}
+.tcard::before{content:'"';font-family:'Playfair Display',serif;font-size:5rem;color:var(--border);position:absolute;top:-8px;left:22px;line-height:1}
+.stars{color:var(--gold);font-size:.82rem;letter-spacing:3px;margin-bottom:14px}
+.tcard p{font-size:.85rem;color:rgba(240,235,224,.62);line-height:1.8;margin-bottom:22px;font-style:italic}
+.t-author strong{font-size:.85rem;color:var(--white);display:block}
+.t-author span{font-size:.72rem;color:var(--gold);letter-spacing:.07em}
+ 
+/* ── COUNTER ── */
+.counter-strip{background:var(--panel);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.counters{display:grid;grid-template-columns:repeat(4,1fr)}
+.counter-cell{padding:50px 32px;border-right:1px solid var(--border);text-align:center;position:relative;overflow:hidden}
+.counter-cell:last-child{border-right:none}
+.counter-cell::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);transition:transform .5s}
+.counter-cell:hover::after{transform:scaleX(1)}
+.c-num{font-family:'Bebas Neue',sans-serif;font-size:3.4rem;color:var(--gold);line-height:1;margin-bottom:6px}
+.c-lbl{font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+ 
+/* ── CTA ── */
+.cta-section{padding:130px 6%;background:var(--ink);text-align:center;position:relative;overflow:hidden}
+.cta-section::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80vw;height:80vh;background:radial-gradient(ellipse,rgba(212,168,67,.07) 0%,transparent 65%);pointer-events:none}
+ 
+/* ── FOOTER ── */
+footer{background:var(--dark);border-top:1px solid var(--border);padding:72px 6% 0}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:56px;padding-bottom:52px;border-bottom:1px solid var(--border)}
+.footer-brand-name{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--white);margin-bottom:14px}
+.footer-brand p{font-size:.82rem;color:var(--muted);line-height:1.8;max-width:260px}
+.footer-socials{display:flex;gap:10px;margin-top:22px}
+.soc-btn{width:36px;height:36px;border:1px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:all .3s}
+.soc-btn:hover{border-color:var(--gold);background:rgba(212,168,67,.08)}
+.footer-col h4{font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:22px;font-weight:600}
+.footer-col a{display:block;font-size:.82rem;color:var(--muted);margin-bottom:10px;transition:color .2s}
+.footer-col a:hover{color:var(--white)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding:22px 0;font-size:.73rem;color:rgba(122,122,138,.5);letter-spacing:.07em}
+ 
+/* ── PROGRESS BAR ── */
+#progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--gold3),var(--gold2));z-index:9999;width:0%;transition:width .1s linear}
+ 
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s ease}
+.reveal.vis{opacity:1;transform:translateY(0)}
+.rl{opacity:0;transform:translateX(-36px);transition:opacity .8s ease,transform .8s ease}
+.rl.vis{opacity:1;transform:translateX(0)}
+.rr{opacity:0;transform:translateX(36px);transition:opacity .8s ease,transform .8s ease}
+.rr.vis{opacity:1;transform:translateX(0)}
+ 
+/* ── RESPONSIVE ── */
+@media(max-width:1080px){
+  .hero-visual{width:46vw;right:-4%}
+}
+@media(max-width:860px){
+  .hero-visual{display:none}
+  .hero-content{max-width:100%}
+}
+@media(max-width:900px){
+  .about-wrap{grid-template-columns:1fr}.vm-grid{grid-template-columns:1fr}.prod-grid{grid-template-columns:1fr}
+  .testimonials{grid-template-columns:1fr}.counters{grid-template-columns:1fr 1fr}.footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .nav-right .nav-link{display:none}.counters{grid-template-columns:1fr}.hero-stats{flex-wrap:wrap}
+  .hstat{padding:12px 18px}
+}
+</style>
+</head>
+<body>
+ 
+<div id="loader">
+  <div class="ld-ring">
+    <div class="ld-icon">
+      <img src="Company Logo.png" alt="Divya Industries Logo" style="width:100%;height:100%;object-fit:contain;border-radius:50%;">
+    </div>
+  </div>
+  <div class="ld-name">Divya Industries</div>
+  <div class="ld-bar"><div class="ld-fill"></div></div>
+</div>
+ 
+<div id="progress"></div>
+ 
+<nav id="nav">
+  <div class="nav-logo">
+    <div class="logo-mark">
+      <img src="Company Logo.png" alt="Divya Industries Logo" style="width:100%;height:100%;object-fit:contain;border-radius:50%;">
+    </div>
+    <div class="logo-text">
+      <span class="ln">Divya Industries</span>
+      <span class="ls">Precision · Craftsmanship · Trust</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="#about" class="nav-link">About</a>
+    <a href="#vision" class="nav-link">Vision</a>
+    <a href="#products" class="nav-link">Products</a>
+    <a href="#clients" class="nav-link">Clients</a>
+    <a href="login.html" class="btn-nav">Login</a>
+    <a href="register.html" class="btn-nav filled">Register</a>
+  </div>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+
+  <!-- ORBITAL CIRCLE VISUAL (from old page) -->
+  <div class="hero-visual">
+    <div class="hex-ring">
+      <div class="orbit-dot"></div>
+    </div>
+    <div class="hex-ring">
+      <div class="orbit-dot"></div>
+    </div>
+    <div class="hex-ring">
+      <div class="orbit-dot"></div>
+    </div>
+    <div class="hero-center-piece">
+      <img src="Company Logo.png" alt="Divya Industries Logo">
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span class="eyebrow-line"></span>
+      <span class="eyebrow-text">Est. 1989 · Karur, Tamil Nadu</span>
+      <span class="eyebrow-line"></span>
+    </div>
+    <h1 class="hero-h1">Crafting Tomorrow's<br>Bus Body <em>Excellence</em></h1>
+    <p class="hero-p">Premium bus body parts — front panels, rear assemblies, and custom fabrications delivered with precision across South India for over 35 years.</p>
+    <div class="hero-btns">
+      <a href="register.html" class="btn-gold"><span>Start Your Order</span><span>→</span></a>
+      <a href="#about" class="btn-ghost">Discover More</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><span class="hstat-n" data-count="35">0</span><span class="hstat-l">Years Active</span></div>
+      <div class="hstat"><span class="hstat-n" data-count="1200">0</span><span class="hstat-l">Projects Done</span></div>
+      <div class="hstat"><span class="hstat-n" data-count="350">0</span><span class="hstat-l">Happy Clients</span></div>
+      <div class="hstat"><span class="hstat-n" data-count="99">0</span><span class="hstat-l">% Satisfaction</span></div>
+    </div>
+  </div>
+</section>
+ 
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="t-item"><span class="t-dot"></span>ISO Certified Manufacturing</span>
+    <span class="t-item"><span class="t-dot"></span>1200+ Projects Delivered</span>
+    <span class="t-item"><span class="t-dot"></span>Custom Bus Body Fabrication</span>
+    <span class="t-item"><span class="t-dot"></span>Fast Turnaround Times</span>
+    <span class="t-item"><span class="t-dot"></span>Serving South India Since 1989</span>
+    <span class="t-item"><span class="t-dot"></span>Front & Rear Panel Specialists</span>
+    <span class="t-item"><span class="t-dot"></span>350+ Trusted Clients</span>
+    <span class="t-item"><span class="t-dot"></span>Electric Vehicle Bus Parts</span>
+    <span class="t-item"><span class="t-dot"></span>ISO Certified Manufacturing</span>
+    <span class="t-item"><span class="t-dot"></span>1200+ Projects Delivered</span>
+    <span class="t-item"><span class="t-dot"></span>Custom Bus Body Fabrication</span>
+    <span class="t-item"><span class="t-dot"></span>Fast Turnaround Times</span>
+    <span class="t-item"><span class="t-dot"></span>Serving South India Since 1989</span>
+    <span class="t-item"><span class="t-dot"></span>Front & Rear Panel Specialists</span>
+    <span class="t-item"><span class="t-dot"></span>350+ Trusted Clients</span>
+    <span class="t-item"><span class="t-dot"></span>Electric Vehicle Bus Parts</span>
+  </div>
+</div>
+ 
+<!-- ABOUT -->
+<section class="section" id="about" style="background:var(--dark)">
+  <div class="about-wrap">
+    <div class="abt-visual rl">
+      <div class="abt-corner"></div>
+      <div class="abt-frame">
+        <div class="factory-icon">🏭</div>
+      </div>
+      <div class="abt-badge"><span class="bn">35</span><span class="bl">Years of<br>Excellence</span></div>
+    </div>
+    <div class="rr">
+      <span class="s-label">Our Story</span>
+      <h2 class="s-title">About <span>Divya Industries</span></h2>
+      <div class="s-rule"></div>
+      <p class="about-lead">"Founded with a vision to revolutionize bus body manufacturing in South India."</p>
+      <p class="about-body">Divya Industries has grown into a trusted name synonymous with quality, precision, and on-time delivery. We specialize in fabricating premium front and rear bus body panels, custom interiors, and complete body solutions. Our facility in Karur, Tamil Nadu employs skilled craftsmen blending traditional expertise with modern technology.</p>
+      <div class="feature-list">
+        <div class="feat"><div class="feat-icon">🔩</div><div><h4>ISO Certified Manufacturing</h4><p>Every part meets international quality standards with rigorous QA protocols</p></div></div>
+        <div class="feat"><div class="feat-icon">🚌</div><div><h4>Complete Bus Body Solutions</h4><p>Front panels, rear assemblies, custom parts — all under one roof</p></div></div>
+        <div class="feat"><div class="feat-icon">⚡</div><div><h4>Fast Turnaround</h4><p>Precision delivery with fully transparent production timelines</p></div></div>
+      </div>
+      <a href="register.html" class="btn-gold"><span>Join As Client</span><span>→</span></a>
+    </div>
+  </div>
+</section>
+ 
+<!-- COUNTER -->
+<div class="counter-strip">
+  <div class="counters">
+    <div class="counter-cell reveal"><div class="c-num" data-target="35">0</div><div class="c-lbl">Years in Business</div></div>
+    <div class="counter-cell reveal" style="transition-delay:.1s"><div class="c-num" data-target="1200">0</div><div class="c-lbl">Projects Completed</div></div>
+    <div class="counter-cell reveal" style="transition-delay:.2s"><div class="c-num" data-target="350">0</div><div class="c-lbl">Happy Clients</div></div>
+    <div class="counter-cell reveal" style="transition-delay:.3s"><div class="c-num" data-target="99">0</div><div class="c-lbl">% Satisfaction Rate</div></div>
+  </div>
+</div>
+ 
+<!-- VISION -->
+<section class="vm-section section" id="vision">
+  <div class="tc reveal" style="margin-bottom:52px">
+    <span class="s-label">Our Purpose</span>
+    <h2 class="s-title">Vision & <span>Mission</span></h2>
+    <div class="s-rule center"></div>
+  </div>
+  <div class="vm-grid">
+    <div class="vm-card reveal" style="transition-delay:.1s">
+      <div class="vm-num">01</div>
+      <span class="vm-icon">👁</span><span class="vm-tag">Vision</span>
+      <h3>Leading the Future of Bus Body Manufacturing</h3>
+      <p>To become the most trusted and innovative bus body parts manufacturer in India — setting the benchmark for quality, precision, and customer satisfaction.</p>
+    </div>
+    <div class="vm-card reveal" style="transition-delay:.2s">
+      <div class="vm-num">02</div>
+      <span class="vm-icon">🎯</span><span class="vm-tag">Mission</span>
+      <h3>Delivering Excellence with Every Part</h3>
+      <p>We commit to crafting superior bus body components using advanced materials and skilled craftsmanship — delivering on-time, within budget, with uncompromising quality.</p>
+    </div>
+    <div class="vm-card reveal" style="transition-delay:.3s">
+      <div class="vm-num">03</div>
+      <span class="vm-icon">💎</span><span class="vm-tag">Values</span>
+      <h3>Integrity, Innovation & Impact</h3>
+      <ul class="values-list">
+        <li>Customer-First Approach</li>
+        <li>Uncompromising Quality Standards</li>
+        <li>Transparent Business Practices</li>
+        <li>Continuous Innovation</li>
+        <li>Timely Delivery Commitment</li>
+      </ul>
+    </div>
+  </div>
+</section>
+ 
+<!-- PRODUCTS -->
+<section class="products-section section" id="products">
+  <div class="tc reveal" style="margin-bottom:52px;max-width:1200px;margin-left:auto;margin-right:auto">
+    <span class="s-label">What We Make</span>
+    <h2 class="s-title">Bus Body <span>Parts Catalog</span></h2>
+    <div class="s-rule center"></div>
+    <p style="font-size:.88rem;color:var(--muted);max-width:460px;margin:0 auto">From front fascias to rear assemblies — every component fabricated to perfection.</p>
+  </div>
+  <div class="prod-grid">
+    <div class="prod-card reveal" style="transition-delay:.1s">
+      <div class="prod-visual front-bg">
+        <div class="bus-img">
+          <svg class="bus-svg" width="220" height="140" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="30" width="180" height="90" rx="8" fill="#1a2535" stroke="#d4a843" stroke-width="1.5"/>
+            <rect x="35" y="45" width="65" height="45" rx="4" fill="#0a1520" stroke="#d4a843" stroke-width="1"/>
+            <rect x="120" y="45" width="65" height="45" rx="4" fill="#0a1520" stroke="#d4a843" stroke-width="1"/>
+            <rect x="82" y="55" width="56" height="35" rx="3" fill="#d4a843" opacity=".15"/>
+            <circle cx="50" cy="118" r="14" fill="#222" stroke="#d4a843" stroke-width="1.5"/>
+            <circle cx="170" cy="118" r="14" fill="#222" stroke="#d4a843" stroke-width="1.5"/>
+            <rect x="60" y="105" width="100" height="8" rx="2" fill="#d4a843" opacity=".6"/>
+            <circle cx="50" cy="35" r="8" fill="#d4a843" opacity=".8"/>
+            <circle cx="170" cy="35" r="8" fill="#d4a843" opacity=".8"/>
+            <text x="110" y="78" text-anchor="middle" fill="#d4a843" font-size="10" font-family="Bebas Neue,sans-serif" letter-spacing="2">FRONT</text>
+          </svg>
+          <span class="bi-label">FRONT PANEL</span>
+        </div>
+      </div>
+      <div class="prod-body">
+        <span class="prod-tag">Front Parts</span>
+        <h3>Front Panel Assembly</h3>
+        <p>Complete front body panels including windshield frames, bumper assemblies, grille surrounds crafted from premium steel or fiber.</p>
+        <div class="prod-tags"><span>Wind Deflector</span><span>Front Bumper</span><span>Grille Frame</span><span>Windshield Frame</span></div>
+        <a href="register.html" class="btn-outline-gold">Order Now →</a>
+      </div>
+    </div>
+    <div class="prod-card reveal" style="transition-delay:.2s">
+      <div class="prod-visual rear-bg">
+        <div class="prod-badge">Most Popular</div>
+        <div class="bus-img">
+          <svg class="bus-svg" width="220" height="140" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="20" width="180" height="100" rx="8" fill="#2a1515" stroke="#d4a843" stroke-width="1.5"/>
+            <rect x="30" y="30" width="160" height="60" rx="4" fill="#1a0a0a" stroke="#d4a843" stroke-width="1"/>
+            <rect x="40" y="38" width="55" height="38" rx="3" fill="#0a0505" stroke="#d4a843" stroke-width=".8"/>
+            <rect x="125" y="38" width="55" height="38" rx="3" fill="#0a0505" stroke="#d4a843" stroke-width=".8"/>
+            <rect x="85" y="95" width="50" height="16" rx="3" fill="#333" stroke="#d4a843" stroke-width=".8"/>
+            <circle cx="55" cy="118" r="14" fill="#222" stroke="#d4a843" stroke-width="1.5"/>
+            <circle cx="165" cy="118" r="14" fill="#222" stroke="#d4a843" stroke-width="1.5"/>
+            <rect x="40" y="38" width="55" height="38" rx="3" fill="#d4a843" opacity=".08"/>
+            <rect x="125" y="38" width="55" height="38" rx="3" fill="#d4a843" opacity=".08"/>
+            <text x="110" y="70" text-anchor="middle" fill="#d4a843" font-size="10" font-family="Bebas Neue,sans-serif" letter-spacing="2">REAR</text>
+          </svg>
+          <span class="bi-label">REAR PANEL</span>
+        </div>
+      </div>
+      <div class="prod-body">
+        <span class="prod-tag">Rear Parts</span>
+        <h3>Rear Panel Assembly</h3>
+        <p>Robust rear body components including tail panel frames, engine bay covers, rear bumpers, and exhaust surrounds for all bus models.</p>
+        <div class="prod-tags"><span>Tail Panel</span><span>Rear Bumper</span><span>Engine Cover</span><span>Exhaust Surround</span></div>
+        <a href="register.html" class="btn-outline-gold">Order Now →</a>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- CLIENTS -->
+<section class="clients-section section" id="clients">
+  <div class="tc reveal" style="margin-bottom:52px;max-width:1200px;margin-left:auto;margin-right:auto">
+    <span class="s-label">Trusted Partners</span>
+    <h2 class="s-title">Companies <span>In Touch</span></h2>
+    <div class="s-rule center"></div>
+  </div>
+  <div class="logos-row">
+    <div class="logos-track">
+      <span class="client-chip">TNSTC</span><span class="client-chip">KSRTC</span><span class="client-chip">MSRTC</span>
+      <span class="client-chip">SRS Travels</span><span class="client-chip">KPN Travels</span><span class="client-chip">Parveen Travels</span>
+      <span class="client-chip">VRL Logistics</span><span class="client-chip">Orange Tours</span>
+      <span class="client-chip">TNSTC</span><span class="client-chip">KSRTC</span><span class="client-chip">MSRTC</span>
+      <span class="client-chip">SRS Travels</span><span class="client-chip">KPN Travels</span><span class="client-chip">Parveen Travels</span>
+      <span class="client-chip">VRL Logistics</span><span class="client-chip">Orange Tours</span>
+    </div>
+  </div>
+  <div class="testimonials">
+    <div class="tcard reveal" style="transition-delay:.1s">
+      <div class="stars">★★★★★</div>
+      <p>"Divya Industries has been our go-to supplier for 8 years. Their front panel quality is unmatched."</p>
+      <div class="t-author"><strong>Ramesh Kumar</strong><span>Fleet Manager, TNSTC</span></div>
+    </div>
+    <div class="tcard reveal" style="transition-delay:.2s">
+      <div class="stars">★★★★★</div>
+      <p>"The ordering portal is incredibly convenient. We track every part from production to delivery — zero surprises."</p>
+      <div class="t-author"><strong>Priya Venkat</strong><span>Director, KPN Travels</span></div>
+    </div>
+    <div class="tcard reveal" style="transition-delay:.3s">
+      <div class="stars">★★★★★</div>
+      <p>"On-time, every time. Custom fabrications done with precision. Highly recommend Divya Industries."</p>
+      <div class="t-author"><strong>Mohammed Farooq</strong><span>Owner, SRS Travels</span></div>
+    </div>
+  </div>
+</section>
+ 
+<!-- CTA -->
+<section class="cta-section">
+  <div class="reveal">
+    <span class="s-label" style="display:block;margin-bottom:14px">Get Started Today</span>
+    <h2 class="s-title">Ready to Place <span>Your Order?</span></h2>
+    <p style="font-size:.95rem;color:var(--muted);max-width:460px;margin:0 auto 36px;line-height:1.8">Register now and experience seamless ordering, real-time tracking, and quality bus body parts delivered to your door.</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <a href="register.html" class="btn-gold"><span>Create Account</span><span>→</span></a>
+      <a href="login.html" class="btn-ghost">Sign In</a>
+    </div>
+  </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-brand-name">Divya Industries</div>
+      <p>Premium bus body parts manufacturer based in Karur, Tamil Nadu. Trusted by 350+ clients across South India since 1989.</p>
+      <div class="footer-socials">
+        <a href="#" class="soc-btn">📧</a><a href="#" class="soc-btn">📞</a><a href="#" class="soc-btn">📍</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Products</h4>
+      <a href="#">Front Panels</a><a href="#">Rear Assemblies</a><a href="#">Custom Parts</a><a href="#">Accessories</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#about">About Us</a><a href="#vision">Vision & Mission</a><a href="#clients">Clients</a>
+    </div>
+    <div class="footer-col">
+      <h4>Account</h4>
+      <a href="register.html">Register</a><a href="login.html">Login</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Divya Industries. All Rights Reserved.</span>
+    <span>Karur, Tamil Nadu, India</span>
+  </div>
+</footer>
+ 
+<script>
+// Loader
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('gone'),2400));
+ 
+// Nav scroll
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60);
+  const pct=window.scrollY/(document.body.scrollHeight-window.innerHeight)*100;
+  document.getElementById('progress').style.width=pct+'%';
+});
+ 
+// Reveal
+const ro=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.1});
+document.querySelectorAll('.reveal,.rl,.rr').forEach(el=>ro.observe(el));
+ 
+// Counters
+function animCount(el,target){
+  const dur=1600,start=performance.now();
+  const tick=now=>{
+    const t=Math.min((now-start)/dur,1);
+    const e=t<.5?2*t*t:-1+(4-2*t)*t;
+    el.textContent=Math.round(e*target)+(el.dataset.target==='99'?'%':'+');
+    if(t<1)requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+const co=new IntersectionObserver(entries=>entries.forEach(e=>{
+  if(e.isIntersecting&&!e.target.dataset.counted){
+    e.target.dataset.counted=1;
+    const t=parseInt(e.target.dataset.target||e.target.dataset.count);
+    animCount(e.target,t);
+  }
+}),{threshold:.5});
+document.querySelectorAll('[data-target],[data-count]').forEach(el=>co.observe(el));
+</script>
+</body>
+</html>

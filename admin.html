@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin Panel — Divya Industries</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700&family=DM+Sans:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06060c;--dark:#0c0c18;--panel:#111120;--surf:#181828;--gold:#d4a843;--gold2:#f0c060;--gold3:#a07830;--white:#f0ebe0;--muted:#6a6a7a;--border:rgba(212,168,67,.14);--danger:#ef4444;--ok:#22c55e;--info:#3b82f6;--sw:248px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;display:flex}
+.sb{width:var(--sw);background:var(--dark);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:200}
+.sb-logo{padding:20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-lm{width:44px;height:44px;border:1px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;position:relative}
+.sb-brand{font-family:'Bebas Neue',sans-serif;font-size:.9rem;letter-spacing:.08em}
+.sb-tag{font-size:.54rem;letter-spacing:.2em;color:var(--danger);text-transform:uppercase;display:block;font-weight:600}
+.sb-nav{padding:12px 8px;flex:1;overflow-y:auto}
+.sb-sec{font-size:.57rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:10px 8px 4px;font-weight:600}
+.sbi{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;color:rgba(240,235,224,.5);font-size:.82rem;font-weight:500;cursor:pointer;margin-bottom:2px;transition:all .2s;border:none;background:transparent;width:100%;text-align:left;text-decoration:none}
+.sbi:hover{background:rgba(212,168,67,.06);color:var(--white)}
+.sbi.on{background:rgba(212,168,67,.12);color:var(--gold);font-weight:600}
+.sb-bdg{margin-left:auto;background:var(--danger);color:#fff;font-size:.63rem;font-weight:700;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center}
+.sb-bdg.gold{background:var(--gold);color:var(--bg)}
+.sb-user{padding:14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-av{width:34px;height:34px;background:linear-gradient(135deg,var(--danger),#900);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:.95rem;color:#fff;font-weight:900}
+.sb-uname{font-size:.8rem;font-weight:600}.sb-urole{font-size:.58rem;color:var(--danger);text-transform:uppercase;letter-spacing:.1em}
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column}
+.topbar{height:58px;background:rgba(6,6,12,.9);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100}
+.tb-title{font-family:'Bebas Neue',sans-serif;font-size:1.08rem;letter-spacing:.08em}
+.notif-pill{display:flex;align-items:center;gap:6px;padding:6px 13px;background:rgba(212,168,67,.1);border:1px solid var(--border);border-radius:20px;font-size:.74rem;color:var(--gold);cursor:pointer;transition:all .2s}
+.notif-pill:hover{background:rgba(212,168,67,.18)}
+.content{padding:26px 22px;flex:1}
+.pane{display:none}
+.pane.on{display:block;animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+/* STAT GRID */
+.agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.ac{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:18px;position:relative;overflow:hidden;transition:border-color .3s}
+.ac:hover{border-color:rgba(212,168,67,.3)}
+.ac::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold3),var(--gold2));transform:scaleX(0);transition:transform .3s}
+.ac:hover::before{transform:scaleX(1)}
+.ac-icon{font-size:1.35rem;margin-bottom:9px}
+.ac-num{font-family:'Bebas Neue',sans-serif;font-size:1.95rem;color:var(--gold);line-height:1;margin-bottom:3px}
+.ac-lbl{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+/* SECTION HEAD */
+.sh{margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.sh h2{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700}
+.filters{display:flex;gap:5px;flex-wrap:wrap}
+.ftab{padding:6px 13px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:.74rem;cursor:pointer;transition:all .2s;font-weight:500}
+.ftab:hover{border-color:var(--gold);color:var(--gold)}
+.ftab.on{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:700}
+/* TABLE */
+.twrap{background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:.59rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:11px 13px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:12px 13px;border-bottom:1px solid rgba(212,168,67,.05);font-size:.81rem;vertical-align:middle}
+.tbl tr:hover td{background:rgba(212,168,67,.025)}
+.chip{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.6rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.c-pending{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.25)}
+.c-confirmed{background:rgba(59,130,246,.15);color:#93c5fd;border:1px solid rgba(59,130,246,.25)}
+.c-processing{background:rgba(168,85,247,.15);color:#c4b5fd;border:1px solid rgba(168,85,247,.25)}
+.c-ready_payment{background:rgba(212,168,67,.15);color:var(--gold);border:1px solid rgba(212,168,67,.25)}
+.c-paid{background:rgba(34,197,94,.12);color:#86efac;border:1px solid rgba(34,197,94,.2)}
+.c-delivered{background:rgba(34,197,94,.2);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
+.acts{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.ba{padding:5px 11px;border-radius:6px;font-size:.68rem;font-weight:600;cursor:pointer;border:1px solid;transition:all .2s;white-space:nowrap;background:transparent}
+.ba-confirm {border-color:rgba(59,130,246,.4);color:#93c5fd} .ba-confirm:hover{background:rgba(59,130,246,.15)}
+.ba-process {border-color:rgba(168,85,247,.4);color:#c4b5fd} .ba-process:hover{background:rgba(168,85,247,.15)}
+.ba-payment {border-color:rgba(212,168,67,.4);color:var(--gold)} .ba-payment:hover{background:rgba(212,168,67,.12)}
+.ba-deliver {border-color:rgba(34,197,94,.4);color:#86efac} .ba-deliver:hover{background:rgba(34,197,94,.12)}
+.ba-track   {border-color:var(--border);color:var(--muted)} .ba-track:hover{border-color:var(--gold);color:var(--gold)}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex;animation:fi .28s ease}
+.modal{background:var(--dark);border:1px solid var(--border);border-radius:12px;max-width:560px;width:100%;position:relative;overflow:hidden;max-height:90vh;overflow-y:auto}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold3),var(--gold2))}
+.mhead{padding:24px 24px 0;display:flex;justify-content:space-between;align-items:center}
+.mhead h3{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700}
+.mc{width:30px;height:30px;border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;color:var(--muted);font-size:1rem;transition:all .2s}
+.mc:hover{border-color:var(--danger);color:var(--danger)}
+.mbody{padding:18px 24px 24px}
+/* TRACKING IN MODAL */
+.tline{display:flex;flex-direction:column}
+.titem{display:flex;gap:12px;position:relative;padding-bottom:16px}
+.titem:last-child{padding-bottom:0}
+.tdot{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.72rem;flex-shrink:0;background:var(--bg);z-index:1}
+.tdot.done{background:rgba(34,197,94,.1);border-color:var(--ok);color:var(--ok)}
+.tvline{position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--ok)}
+.tinfo h4{font-size:.82rem;font-weight:600;margin-bottom:1px}
+.tinfo p{font-size:.73rem;color:var(--muted);margin-bottom:2px}
+.ttime{font-size:.65rem;color:rgba(106,106,122,.5)}
+/* FORM */
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:.65rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+.fi{width:100%;background:rgba(255,255,255,.04);border:1.5px solid var(--border);border-radius:6px;padding:10px 12px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.86rem;outline:none;transition:border-color .2s}
+.fi:focus{border-color:rgba(212,168,67,.4)}
+textarea.fi{resize:vertical}
+.btn-primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;background:linear-gradient(135deg,var(--gold),var(--gold3));color:var(--bg);font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.1em;border:none;border-radius:8px;cursor:pointer;transition:all .25s;margin-top:10px}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(212,168,67,.3)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+/* CUSTOMER CARDS */
+.cust-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:18px;display:flex;align-items:center;gap:14px;transition:border-color .3s}
+.cust-card:hover{border-color:rgba(212,168,67,.3)}
+.cust-av{width:42px;height:42px;background:linear-gradient(135deg,var(--gold),var(--gold3));border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--bg);font-weight:900;flex-shrink:0}
+.cust-name{font-weight:600;font-size:.88rem;margin-bottom:2px}
+.cust-detail{font-size:.73rem;color:var(--muted);line-height:1.6}
+/* FEEDBACK */
+.fb-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:18px;margin-bottom:13px}
+.stars-display{color:var(--gold);font-size:1.1rem;letter-spacing:3px;margin-bottom:7px}
+/* NOTIFS */
+.ni{padding:13px 14px;background:var(--panel);border:1px solid var(--border);border-radius:8px;display:flex;gap:11px;margin-bottom:9px;transition:border-color .2s}
+.ni:hover{border-color:rgba(212,168,67,.25)}
+.ni.unread{border-color:rgba(212,168,67,.2);background:rgba(212,168,67,.03)}
+.ni-msg{font-size:.82rem;margin-bottom:3px}
+.ni-time{font-size:.67rem;color:var(--muted)}
+.empty{text-align:center;padding:48px;color:var(--muted)}
+.empty-icon{font-size:2.6rem;margin-bottom:11px;opacity:.35}
+.info-note{background:rgba(212,168,67,.07);border:1px solid var(--border);border-radius:8px;padding:13px;font-size:.8rem;color:var(--muted);line-height:1.7;margin-bottom:16px}
+@media(max-width:900px){.agrid{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.sb{transform:translateX(-100%)}.main{margin-left:0}}
+</style>
+</head>
+<body>
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-lm">
+      <img src="Company Logo.png" alt="Divya Industries Logo" style="width: 100%; height: 100%; object-fit: contain; border-radius: 50%;">
+
+    </div>
+    <div><div class="sb-brand">Divya Industries</div><span class="sb-tag">Admin Panel</span></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Management</div>
+    <button class="sbi on" onclick="showPane('overview',this)">📊 Overview</button>
+    <button class="sbi"    onclick="showPane('orders',this)">📦 Orders <span class="sb-bdg" id="pendBdg">0</span></button>
+    <button class="sbi"    onclick="showPane('customers',this)">👥 Customers</button>
+    <button class="sbi"    onclick="showPane('notifs',this)">🔔 Notifications <span class="sb-bdg" id="notifBdg">0</span></button>
+    <button class="sbi"    onclick="showPane('feedback',this)">⭐ Feedback</button>
+    <div class="sb-sec">System</div>
+    <a href="index.html" class="sbi">🌐 Main Website</a>
+    <button class="sbi" onclick="doLogout()">🚪 Logout</button>
+  </nav>
+  <div class="sb-user">
+    <div class="sb-av">AD</div>
+    <div><div class="sb-uname">Divya Admin</div><div class="sb-urole">Administrator</div></div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="tb-title" id="tbTitle">📊 Overview</div>
+    <div class="notif-pill" onclick="showPane('notifs',null)">🔔 <span id="topNotif">0</span> new</div>
+  </div>
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div class="pane on" id="pane-overview">
+      <div style="margin-bottom:20px">
+        <div style="font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:6px">Admin Dashboard</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:700">Business <span style="color:var(--gold2);font-style:italic">Overview</span></div>
+      </div>
+      <div class="agrid">
+        <div class="ac"><div class="ac-icon">📦</div><div class="ac-num" id="ovTotal">0</div><div class="ac-lbl">Total Orders</div></div>
+        <div class="ac"><div class="ac-icon">⏳</div><div class="ac-num" id="ovPending">0</div><div class="ac-lbl">Pending</div></div>
+        <div class="ac"><div class="ac-icon">💰</div><div class="ac-num" id="ovRevenue">₹0</div><div class="ac-lbl">Revenue Collected</div></div>
+        <div class="ac"><div class="ac-icon">👥</div><div class="ac-num" id="ovCustomers">0</div><div class="ac-lbl">Customers</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+        <div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:20px">
+          <div style="font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;font-weight:600">Recent Orders</div>
+          <div id="recentOrds"></div>
+        </div>
+        <div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:20px">
+          <div style="font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;font-weight:600">Recent Notifications</div>
+          <div id="recentNotifs"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="pane" id="pane-orders">
+      <div class="sh">
+        <h2>All <span style="color:var(--gold2);font-style:italic">Orders</span></h2>
+        <div class="filters">
+          <button class="ftab on" onclick="filterOrds('all',this)">All</button>
+          <button class="ftab" onclick="filterOrds('pending',this)">Pending</button>
+          <button class="ftab" onclick="filterOrds('confirmed',this)">Confirmed</button>
+          <button class="ftab" onclick="filterOrds('processing',this)">Processing</button>
+          <button class="ftab" onclick="filterOrds('paid',this)">Paid</button>
+          <button class="ftab" onclick="filterOrds('delivered',this)">Delivered</button>
+        </div>
+      </div>
+      <div class="twrap">
+        <table class="tbl">
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Part</th><th>Component</th><th>Qty</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="ordTbody"></tbody>
+        </table>
+        <div id="ordEmpty" class="empty" style="display:none"><div class="empty-icon">📦</div><p>No orders found.</p></div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="pane" id="pane-customers">
+      <div class="sh"><h2>Registered <span style="color:var(--gold2);font-style:italic">Customers</span></h2></div>
+      <div id="custGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:13px"></div>
+      <div id="custEmpty" class="empty" style="display:none"><div class="empty-icon">👥</div><p>No customers yet.</p></div>
+    </div>
+
+    <!-- NOTIFS -->
+    <div class="pane" id="pane-notifs">
+      <div class="sh"><h2>Admin <span style="color:var(--gold2);font-style:italic">Notifications</span></h2></div>
+      <div id="notifList"></div>
+      <div id="notifEmpty" class="empty" style="display:none"><div class="empty-icon">🔔</div><p>No notifications.</p></div>
+    </div>
+
+    <!-- FEEDBACK -->
+    <div class="pane" id="pane-feedback">
+      <div class="sh"><h2>Customer <span style="color:var(--gold2);font-style:italic">Feedback</span></h2></div>
+      <div id="fbList"></div>
+      <div id="fbEmpty" class="empty" style="display:none"><div class="empty-icon">⭐</div><p>No feedback yet.</p></div>
+    </div>
+
+  </div>
+</main>
+
+<!-- TRACKING / UPDATE MODAL -->
+<div class="overlay" id="trkModal">
+  <div class="modal">
+    <div class="mhead"><h3 id="trkTitle">Order Details</h3><button class="mc" onclick="closeM('trkModal')">✕</button></div>
+    <div class="mbody">
+      <div id="trkContent"></div>
+      <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:18px">
+        <div style="font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:600">➕ Add Tracking Update</div>
+        <div class="fg"><label class="fl">Stage Name</label><input class="fi" id="trkStage" placeholder="e.g. Welding Complete, Paint Applied…"/></div>
+        <div class="fg"><label class="fl">Update Note</label><textarea class="fi" id="trkNote" rows="2" placeholder="Describe the current stage…"></textarea></div>
+        <button class="btn-primary" id="btnAddTrack" onclick="doAddTrack()">📍 Add Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+// ── GUARD ─────────────────────────────────────────────────────────
+(function(){
+  var u = Session.getUser();
+  if(!u || u.role !== 'admin'){ window.location.replace('login.html'); }
+})();
+
+var curFilter='all', curOrderId=null;
+
+// ── INIT ──────────────────────────────────────────────────────────
+loadOverview();
+loadBadges();
+setInterval(function(){ loadBadges(); refreshActivePane(); }, 5000);
+
+async function loadBadges(){
+  var r = await API.getNotifications();
+  var cnt = r.unread_count||0;
+  document.getElementById('notifBdg').textContent = cnt;
+  document.getElementById('topNotif').textContent  = cnt;
+  var r2 = await API.getOrders('pending');
+  document.getElementById('pendBdg').textContent = (r2.orders||[]).length;
+}
+
+async function loadOverview(){
+  var rs = await API.getStats();
+  if(rs.success){
+    document.getElementById('ovTotal').textContent     = rs.total_orders||0;
+    document.getElementById('ovPending').textContent   = rs.pending_orders||0;
+    document.getElementById('ovRevenue').textContent   = '₹'+Number(rs.total_revenue||0).toLocaleString('en-IN');
+    document.getElementById('ovCustomers').textContent = rs.total_customers||0;
+  }
+  // Recent orders
+  var ro = await API.getOrders();
+  var recent = (ro.orders||[]).slice(0,5);
+  document.getElementById('recentOrds').innerHTML = recent.length
+    ? recent.map(o=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:.8rem;font-weight:600">${o.id}</div><div style="font-size:.69rem;color:var(--muted)">${o.customer_name||''}</div></div>
+        <span class="chip c-${o.status}">${fmtStatus(o.status)}</span></div>`).join('')
+    : '<div style="color:var(--muted);font-size:.8rem;padding:10px 0">No orders yet</div>';
+  // Recent notifs
+  var rn = await API.getNotifications();
+  var nf=(rn.notifications||[]).slice(0,5);
+  document.getElementById('recentNotifs').innerHTML = nf.length
+    ? nf.map(n=>`<div style="padding:8px 0;border-bottom:1px solid var(--border)">
+        <div style="font-size:.77rem;margin-bottom:2px">${n.message}</div>
+        <div style="font-size:.66rem;color:var(--muted)">${new Date(n.created_at).toLocaleString('en-IN')}</div></div>`).join('')
+    : '<div style="color:var(--muted);font-size:.8rem;padding:10px 0">No notifications</div>';
+}
+
+function refreshActivePane(){
+  var active = document.querySelector('.pane.on');
+  if(!active) return;
+  var id = active.id;
+  if(id==='pane-orders')    renderOrders();
+  else if(id==='pane-overview') loadOverview();
+}
+
+// ── PANE SWITCHER ─────────────────────────────────────────────────
+var ptitles={overview:'📊 Overview',orders:'📦 Orders',customers:'👥 Customers',notifs:'🔔 Notifications',feedback:'⭐ Feedback'};
+function showPane(name,btn){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pane-'+name).classList.add('on');
+  document.querySelectorAll('.sbi').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  document.getElementById('tbTitle').textContent = ptitles[name]||'';
+  if(name==='orders')    renderOrders();
+  else if(name==='customers')  renderCustomers();
+  else if(name==='notifs')     renderNotifs();
+  else if(name==='feedback')   renderFeedback();
+  else if(name==='overview')   loadOverview();
+}
+
+// ── ORDERS ────────────────────────────────────────────────────────
+function filterOrds(f,btn){
+  curFilter=f;
+  document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderOrders();
+}
+
+async function renderOrders(){
+  var r = await API.getOrders(curFilter);
+  var ords = r.orders||[];
+  var tb=document.getElementById('ordTbody'), emp=document.getElementById('ordEmpty');
+  if(!ords.length){ tb.innerHTML=''; emp.style.display='block'; return; }
+  emp.style.display='none';
+  tb.innerHTML = ords.map(o=>{
+    var acts=`<div class="acts"><button class="ba ba-track" onclick="openTrk('${o.id}')">📍 Track/Update</button>`;
+    if(o.status==='pending')        acts+=`<button class="ba ba-confirm"  onclick="doAction('confirm','${o.id}')">✓ Confirm</button>`;
+    if(o.status==='confirmed')      acts+=`<button class="ba ba-process"  onclick="doAction('start_production','${o.id}')">⚙️ Start Prod.</button>`;
+    if(o.status==='processing')     acts+=`<button class="ba ba-payment"  onclick="doAction('enable_payment','${o.id}')">💳 Enable Pay</button>`;
+    if(o.status==='paid')           acts+=`<button class="ba ba-deliver"  onclick="doAction('deliver','${o.id}')">🚚 Deliver</button>`;
+    acts+='</div>';
+    var paid = o.payment_done ? '<br><span style="font-size:.61rem;color:#86efac">💰 Paid ✓</span>':'';
+    return `<tr>
+      <td style="font-family:'Bebas Neue',sans-serif;color:var(--gold);font-size:.93rem">${o.id}</td>
+      <td><div style="font-weight:600;font-size:.81rem">${o.customer_name||''}</div><div style="font-size:.68rem;color:var(--muted)">${o.customer_email||''}</div></td>
+      <td>${o.part_type}</td>
+      <td style="font-size:.78rem">${o.material} · ${o.component}</td>
+      <td>${o.qty}</td>
+      <td style="font-family:'Bebas Neue',sans-serif">₹${Number(o.total).toLocaleString('en-IN')}</td>
+      <td><span class="chip c-${o.status}">${fmtStatus(o.status)}</span>${paid}</td>
+      <td>${acts}</td></tr>`;
+  }).join('');
+}
+
+async function doAction(action, oid){
+  var msgs={confirm:'Confirm this order?',start_production:'Start production for this order?',enable_payment:'Enable payment for this order?',deliver:'Mark as delivered? Customer will be notified.'};
+  if(!confirm(msgs[action]||'Proceed?')) return;
+  var r;
+  if(action==='confirm')          r = await API.confirmOrder(oid);
+  else if(action==='start_production') r = await API.startProduction(oid);
+  else if(action==='enable_payment')   r = await API.enablePayment(oid);
+  else if(action==='deliver')          r = await API.deliverOrder(oid);
+  if(r && r.success){ renderOrders(); loadOverview(); loadBadges(); }
+  else alert('❌ '+(r?.error||'Action failed'));
+}
+
+// ── TRACKING MODAL ────────────────────────────────────────────────
+async function openTrk(oid){
+  curOrderId=oid;
+  document.getElementById('trkStage').value='';
+  document.getElementById('trkNote').value='';
+  document.getElementById('trkTitle').textContent='Order: '+oid;
+  var r = await API.getOrder(oid);
+  if(!r.success){alert('Could not load order.');return;}
+  var o=r.order, tk=o.tracking||[];
+  document.getElementById('trkContent').innerHTML=`
+    <div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="chip c-${o.status}">${fmtStatus(o.status)}</span>
+      <span style="font-size:.74rem;color:var(--muted)">${o.part_type} · ${o.material} · ${o.component} · Qty:${o.qty}</span>
+      <span style="font-family:'Bebas Neue',sans-serif;color:var(--gold)">₹${Number(o.total).toLocaleString('en-IN')}</span>
+    </div>
+    ${o.notes?`<div style="font-size:.76rem;color:var(--muted);margin-bottom:12px;padding:9px 12px;background:rgba(255,255,255,.03);border-radius:6px;border:1px solid var(--border)">📝 ${o.notes}</div>`:''}
+    <div class="tline">${tk.map((t,i)=>`<div class="titem">
+      ${i<tk.length-1?'<div class="tvline"></div>':''}
+      <div class="tdot done">✓</div>
+      <div class="tinfo"><h4>${t.stage}</h4><p>${t.note||''}</p><span class="ttime">${new Date(t.time||t.created_at).toLocaleString('en-IN')}</span></div>
+    </div>`).join('')}</div>
+    ${o.feedback?`<div style="margin-top:14px;background:rgba(212,168,67,.06);border:1px solid var(--border);border-radius:8px;padding:13px">
+      <div style="font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:7px">Customer Feedback</div>
+      <div style="color:var(--gold);font-size:1.1rem;letter-spacing:3px;margin-bottom:5px">${'★'.repeat(o.feedback.rating||0)}</div>
+      <div style="font-size:.81rem;color:var(--muted);font-style:italic">"${o.feedback.comment||'No comment.'}"</div>
+    </div>`:''}`;
+  document.getElementById('trkModal').classList.add('open');
+}
+
+async function doAddTrack(){
+  var stage=document.getElementById('trkStage').value.trim();
+  var note =document.getElementById('trkNote').value.trim();
+  if(!stage){alert('Please enter a stage name.');return;}
+  var btn=document.getElementById('btnAddTrack');
+  btn.disabled=true; btn.textContent='Adding…';
+  var r = await API.addTracking(curOrderId, stage, note);
+  btn.disabled=false; btn.textContent='📍 Add Update';
+  if(r.success){
+    document.getElementById('trkStage').value='';
+    document.getElementById('trkNote').value='';
+    await openTrk(curOrderId); // refresh
+  } else alert('❌ '+(r.error||'Failed to add tracking'));
+}
+
+// ── CUSTOMERS ────────────────────────────────────────────────────
+async function renderCustomers(){
+  var r = await API.getCustomers();
+  var custs=r.customers||[];
+  var el=document.getElementById('custGrid'), emp=document.getElementById('custEmpty');
+  if(!custs.length){ el.innerHTML=''; emp.style.display='block'; return; }
+  emp.style.display='none';
+  el.innerHTML = custs.map(c=>`<div class="cust-card">
+    <div class="cust-av">${(c.name||'U')[0].toUpperCase()}</div>
+    <div>
+      <div class="cust-name">${c.name}</div>
+      <div class="cust-detail">${c.email}<br>${c.phone||''} · ${c.city||''}<br>
+        <span style="color:var(--gold)">${c.biz_type||''}</span> · ${c.order_count||0} order(s)
+        ${c.total_spent>0?` · ₹${Number(c.total_spent).toLocaleString('en-IN')} spent`:''}
+      </div>
+    </div></div>`).join('');
+}
+
+// ── NOTIFS ────────────────────────────────────────────────────────
+async function renderNotifs(){
+  var r = await API.getNotifications();
+  await API.markAllRead();
+  loadBadges();
+  var notifs=r.notifications||[];
+  var el=document.getElementById('notifList'), emp=document.getElementById('notifEmpty');
+  if(!notifs.length){ el.innerHTML=''; emp.style.display='block'; return; }
+  emp.style.display='none';
+  var icons={order:'📦',tracking:'📍',payment:'💳',delivery:'🚚',feedback:'⭐',registration:'👤'};
+  el.innerHTML = notifs.map(n=>`<div class="ni ${n.is_read?'':'unread'}">
+    <span style="font-size:1.05rem">${icons[n.type]||'🔔'}</span>
+    <div><div class="ni-msg">${n.message}</div><div class="ni-time">${new Date(n.created_at).toLocaleString('en-IN')}</div></div>
+  </div>`).join('');
+}
+
+// ── FEEDBACK ─────────────────────────────────────────────────────
+async function renderFeedback(){
+  var r = await API.getFeedback();
+  var fbs=r.feedback||[];
+  var el=document.getElementById('fbList'), emp=document.getElementById('fbEmpty');
+  if(!fbs.length){ el.innerHTML=''; emp.style.display='block'; return; }
+  emp.style.display='none';
+  el.innerHTML = fbs.map(f=>`<div class="fb-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px">
+      <div><div style="font-weight:600;font-size:.88rem">${f.customer_name}</div>
+        <div style="font-size:.71rem;color:var(--muted)">${f.order_id} · ${f.part_type} · ${f.component}</div></div>
+      <div class="stars-display">${'★'.repeat(f.rating||0)}</div>
+    </div>
+    <div style="font-size:.82rem;color:rgba(240,235,224,.62);font-style:italic;line-height:1.6">"${f.comment||'No comment.'}"</div>
+    <div style="font-size:.67rem;color:var(--muted);margin-top:7px">${new Date(f.created_at).toLocaleDateString('en-IN')}</div>
+  </div>`).join('');
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────
+function fmtStatus(s){ return({pending:'Pending',confirmed:'Confirmed',processing:'Processing',ready_payment:'Ready–Payment',paid:'Paid',delivered:'Delivered'})[s]||s; }
+function closeM(id){ document.getElementById(id).classList.remove('open'); }
+function doLogout(){ API.logout().then(()=>{ window.location.href='login.html'; }); }
+
+document.querySelectorAll('.overlay').forEach(m=>{ m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }); });
+</script>
+</body>
+</html>
